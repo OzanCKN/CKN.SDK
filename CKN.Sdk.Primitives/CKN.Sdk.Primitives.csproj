@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Primitives</RootNamespace>
+    <Description>Dependency-free netstandard2.1 primitives: Result and Error, guard clauses, strongly typed identifiers, stable hashes (FNV-1a, xxHash64, CRC-32), little-endian span reader and writer, stable sorting and sorted maps with deterministic order. Runs unchanged on .NET, Unity Mono and IL2CPP.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CKN.Sdk.Game.Tests" />
+  </ItemGroup>
+
+</Project>
