@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Game.Replay</RootNamespace>
+    <Description>Streaming replay container for deterministic lockstep games: header, turn bundles, checkpoints, keyframes and footer in strictly ordered records, Deflate compression with decompression-bomb limits, SHA-256 digest and ECDSA P-256 signatures with a portable managed verifier that also runs on Unity Mono and IL2CPP.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Primitives\CKN.Sdk.Primitives.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Lockstep\CKN.Sdk.Game.Lockstep.csproj" />
+  </ItemGroup>
+
+</Project>
