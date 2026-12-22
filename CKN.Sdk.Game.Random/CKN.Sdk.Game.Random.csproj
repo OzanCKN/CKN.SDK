@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Game.Random</RootNamespace>
+    <Description>Deterministic pseudo-random numbers for lockstep games: xoshiro256**, PCG32 and SplitMix64 with reference test vectors, per-system streams derived by hashing (match seed, system, tick), unbiased bounded integers, fixed-point fractions, shuffles and weighted picks.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Primitives\CKN.Sdk.Primitives.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Math\CKN.Sdk.Game.Math.csproj" />
+  </ItemGroup>
+
+</Project>
