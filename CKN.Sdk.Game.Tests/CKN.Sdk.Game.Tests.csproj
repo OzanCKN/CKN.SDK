@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Tests for the netstandard2.1 game libraries. They run on net8.0, net9.0 and net10.0 (inherited TargetFrameworks), so every
+    golden value is checked on three runtimes. Floating point, System.Math and System.Random are allowed here: tests use them
+    only as independent oracles, never inside the libraries under test.
+  -->
+  <PropertyGroup>
+    <IsPackable>false</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <RunAnalyzers>false</RunAnalyzers>
+    <RootNamespace>CKN.Sdk.Game.Tests</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <PackageReference Include="System.IO.Hashing" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Primitives\CKN.Sdk.Primitives.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Math\CKN.Sdk.Game.Math.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Random\CKN.Sdk.Game.Random.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Lockstep\CKN.Sdk.Game.Lockstep.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Replay\CKN.Sdk.Game.Replay.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.BuildCodes\CKN.Sdk.Game.BuildCodes.csproj" />
+  </ItemGroup>
+
+</Project>

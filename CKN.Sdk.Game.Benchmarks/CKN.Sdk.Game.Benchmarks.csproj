@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Micro-benchmarks for the fixed-point format decision (Q48.16 vs Q32.32). Deliberately dependency-free (Stopwatch loop)
+    so it needs no extra license entry; numbers are indicative, run in Release on an idle machine:
+      dotnet run -c Release -project CKN.Sdk.Game.Benchmarks
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0</TargetFrameworks>
+    <IsPackable>false</IsPackable>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <IsAotCompatible>false</IsAotCompatible>
+    <RootNamespace>CKN.Sdk.Game.Benchmarks</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Game.Math\CKN.Sdk.Game.Math.csproj" />
+  </ItemGroup>
+
+</Project>
