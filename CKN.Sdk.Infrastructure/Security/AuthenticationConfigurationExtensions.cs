@@ -1,39 +1,52 @@
 using System;
 using System.Text;
+using CKN.Sdk.Infrastructure.Identity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.FeatureManagement;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.FeatureManagement;
-using Microsoft.IdentityModel.Tokens;
-using CKN.Sdk.Infrastructure.Identity;
 
 namespace CKN.Sdk.Infrastructure.Security;
 
+/// <summary>
+/// Registers authentication schemes selected by feature flags (local JWT, Entra ID placeholder, Keycloak).
+/// </summary>
 public static class AuthenticationConfigurationExtensions
 {
+    /// <summary>The minimum length of the HMAC-SHA256 signing key in bytes (256 bits, RFC 7518 §3.2).</summary>
+    public const int MinimumSecretKeyBytes = 32;
+
+    /// <summary>
+    /// Adds JWT bearer authentication for the schemes enabled through feature management.
+    /// </summary>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">The application configuration.</param>
+    /// <returns>The same service collection.</returns>
+    /// <exception cref="InvalidOperationException">
+    /// Local authentication is enabled but <c>JwtSettings:SecretKey</c>, <c>JwtSettings:Issuer</c> or
+    /// <c>JwtSettings:Audience</c> is missing, or the key is shorter than <see cref="MinimumSecretKeyBytes"/>.
+    /// The application must fail at startup instead of falling back to a built-in key (SEC-02).
+    /// </exception>
     public static IServiceCollection AddCKNAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
-        // 1. JWT Generation Service
+        ArgumentNullException.ThrowIfNull(services);
+        ArgumentNullException.ThrowIfNull(configuration);
+
         services.AddScoped<JwtTokenGenerator>();
 
-        // 3. Feature Flag Based Authentication configuration
+        // Feature flags decide which schemes exist; they are evaluated once at registration time.
         var featureManager = services.BuildServiceProvider().GetRequiredService<IFeatureManager>();
 
         var authBuilder = services.AddAuthentication(options =>
         {
-            // Default to JWT Bearer
             options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         });
 
-        // If Local Auth is enabled, add JWT Bearer (Self-Issued)
         if (featureManager.IsEnabledAsync("LocalAuth").GetAwaiter().GetResult())
         {
-            var jwtSettings = configuration.GetSection("JwtSettings");
-            var secretKey = jwtSettings["SecretKey"] ?? "SUPER_SECRET_FALLBACK_KEY_MAKE_SURE_ITS_LONG_ENOUGH_FOR_HMAC256";
+            var settings = ReadLocalJwtSettings(configuration.GetSection("JwtSettings"));
 
             authBuilder.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -43,22 +56,15 @@ public static class AuthenticationConfigurationExtensions
                     ValidateAudience = true,
                     ValidateLifetime = true,
                     ValidateIssuerSigningKey = true,
-                    ValidIssuer = jwtSettings["Issuer"] ?? "CKN-API",
-                    ValidAudience = jwtSettings["Audience"] ?? "CKN-Clients",
-                    IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(secretKey))
+                    ValidIssuer = settings.Issuer,
+                    ValidAudience = settings.Audience,
+                    IssuerSigningKey = new SymmetricSecurityKey(settings.Key)
                 };
             });
         }
 
-        // If Entra ID is enabled, add Microsoft Identity Web (Entra ID tokens)
-        if (featureManager.IsEnabledAsync("EntraIdAuth").GetAwaiter().GetResult())
-        {
-            // E.g. AddMicrosoftIdentityWebApi
-            // Currently handled via additional schemas or we just let it be.
-            // Placeholder for real Microsoft Identity Web integration if needed.
-        }
+        // Entra ID: reserved for a Microsoft Identity Web integration; no scheme is registered yet.
 
-        // If Keycloak is enabled, add Keycloak JWT Validation
         if (featureManager.IsEnabledAsync("KeycloakAuth").GetAwaiter().GetResult())
         {
             var keycloakSettings = configuration.GetSection("Keycloak");
@@ -80,7 +86,6 @@ public static class AuthenticationConfigurationExtensions
             });
         }
 
-        // Create a default authorization policy that accepts either Local JWT or Keycloak JWT
         services.AddAuthorization(options =>
         {
             var defaultPolicyBuilder = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder(
@@ -92,5 +97,31 @@ public static class AuthenticationConfigurationExtensions
         });
 
         return services;
+    }
+
+    private static (byte[] Key, string Issuer, string Audience) ReadLocalJwtSettings(IConfigurationSection jwtSettings)
+    {
+        var secretKey = jwtSettings["SecretKey"];
+        if (string.IsNullOrWhiteSpace(secretKey))
+        {
+            throw new InvalidOperationException(
+                "LocalAuth is enabled but JwtSettings:SecretKey is not configured. Provide it through a secret store or environment variable; no built-in key exists.");
+        }
+
+        var keyBytes = Encoding.UTF8.GetBytes(secretKey);
+        if (keyBytes.Length < MinimumSecretKeyBytes)
+        {
+            throw new InvalidOperationException(
+                $"JwtSettings:SecretKey must be at least {MinimumSecretKeyBytes} bytes long for HMAC-SHA256.");
+        }
+
+        var issuer = jwtSettings["Issuer"];
+        var audience = jwtSettings["Audience"];
+        if (string.IsNullOrWhiteSpace(issuer) || string.IsNullOrWhiteSpace(audience))
+        {
+            throw new InvalidOperationException("LocalAuth is enabled but JwtSettings:Issuer or JwtSettings:Audience is not configured.");
+        }
+
+        return (keyBytes, issuer, audience);
     }
 }

@@ -10,17 +10,28 @@ Böylece mikroservislerde kod karmaşası azalır ve kurumsal güvenlik politika
 
 `Program.cs` veya `Startup.cs` dosyanıza şu şekilde ekleyebilirsiniz:
 
-### 1. `appsettings.json` Konfigürasyonu
-Projelerinizdeki `appsettings.json` dosyasına JWT bilgilerini ekleyin:
+### 1. Konfigürasyon
+`appsettings.json` dosyasına yalnızca gizli olmayan değerleri yazın:
 
 ```json
 {
   "Jwt": {
-    "Secret": "SUPER_SECRET_KEY_MINIMUM_32_CHARS_LONG_OR_IT_WILL_FAIL",
     "Issuer": "CKN.Auth.Service",
     "Audience": "CKN.Microservices"
   }
 }
+```
+
+**`Jwt:Secret` asla `appsettings.json` dosyasına veya depoya yazılmaz.** Değer çalışma ortamından gelir:
+
+- Geliştirme: `dotnet user-secrets set "Jwt:Secret" "<rastgele değer>"`
+- Sunucu / container: ortam değişkeni `Jwt__Secret`
+- Bulut: Azure Key Vault veya eşdeğer secret store (`CKN.Sdk.Infrastructure` Key Vault entegrasyonu)
+
+Secret en az 32 bayt (256 bit) rastgele veri olmalıdır; daha kısa anahtarlar HMAC-SHA256 için reddedilir. Üretmek için:
+
+```powershell
+[Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(48))
 ```
 
 ### 2. Servis Kaydı (DI)
