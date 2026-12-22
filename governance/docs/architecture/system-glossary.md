@@ -8,13 +8,15 @@ Sistem artık devasa bir monolotik yapı değil, mikro paketler (SDK'lar) halind
 
 ### 1. `CKN.Sdk.Core`
 Tüm sistemin kalbidir. Hiçbir 3. parti kütüphaneye bağımlılığı yoktur (Sıfır Bağımlılık - Zero Dependency).
-- **İçerik:** Domain varlıkları (Entity, Tenant), CQRS- **Exceptions:** Tüm projede kullanılacak ortak hata sınıfları (`CustomException`, `NotFoundException`, `ValidationException`).
+- **İçerik:** Domain varlıkları (Entity, Tenant), CQRS arayüzleri.
+- **Exceptions:** Tüm projede kullanılacak ortak hata sınıfları (`CustomException`, `NotFoundException`, `ValidationException`).
 - **Events:** Uygulama çapında ve modüller arası mesajlaşma (EventBus) için temel arayüzler (`IEventBus`, `IIntegrationEvent`, `IEventHandler<T>`).
 - **DependencyInjection:** Core bağımlılıkların IoC container'a kolayca eklenebilmesi için genişletmeler.
 
 ### 2. `CKN.Sdk.AspNetCore`
 `CKN.Sdk.Core` için ASP.NET Core web katmanı entegrasyonlarını sağlar.
-- **İçerik:** `GlobalExceptionHandler` (ProblemDetails formatında hata yönetimi), Extension metodlar.
+- **İçerik:** `GlobalExceptionHandler` (RFC 9457 ProblemDetails formatında hata yönetimi), Extension metodlar.
+- **GlobalExceptionHandler davranışı:** Doğrulama (`ValidationException`) ve `CustomException` mesajları istemciye döner. Beklenmeyen hatalarda Development dışında genel mesaj ("An unexpected error occurred.") döner, ayrıntı yalnızca loglanır. Her yanıtta `traceId` uzantısı bulunur (Sprint 7, task 014).
 - **Kullanım:** Web veya API projelerinde `builder.Services.AddCknAspNetCore()` şeklinde kullanılır.
 
 ### 3. `CKN.Sdk.EntityFramework`
@@ -78,8 +80,6 @@ Yerel ve açık kaynak modeller (Llama, Mistral vb.) için OllamaSharp üzerinde
 Anthropic (Claude vb.) modellerine bağlanmak için kullanılan Native Provider adaptörüdür.
 - **Kullanım:** `services.AddCknAnthropic(...)` ile `AnthropicClient` sisteme dahil edilir.
 
-### 13. `CKN.Sdk.Storage`
-### 12. `CKN.Sdk.Storage`
 ### 16. `CKN.Sdk.Storage`
 Nesne depolama (Object Storage) işlemleri için soyutlama (IStorageService) sağlar.
 
@@ -142,5 +142,21 @@ Finansal analitik için sıfır 3. parti bağımlılıklı araç kutusu. Üç an
 - **OHLC Aggregation:** `OhlcAggregator` — `IEnumerable<OhlcBar>` ve `IAsyncEnumerable<OhlcBar>` kaynaklardan Minute1/Hour1/Day1/Week1/Month1 timeframe'lerine streaming agregasyon. O(1) bellek kullanımı.
 - **Portföy Matematiği:** `PortfolioMath` (statik, saf fonksiyonlar) — Ağırlıklı Ortalama Maliyet (WAC/AOM), PnL hesabı (realized + unrealized), ROI yüzdesi. SPK uyumlu WAC metodu.
 - **Kullanım:** `services.AddCknFinancial(opt => { ... })` ile `IMarketCalendar` singleton olarak kaydedilir.
+
+### 24. `CKN.Sdk.Messaging`
+Provider-agnostic mesajlaşma çekirdeği (`AddCknMessaging`) ve imzalı webhook alımı.
+- **Webhooks (Sprint 7, task 013):**
+  - `WebhookSignature` — imza hesaplama (`Compute`), başlık adları (`X-Ckn-Signature`, `X-Ckn-Timestamp`). Şema: `HMAC-SHA256(secret, "{unix-saniye}." + ham gövde)`, değer `sha256=<küçük harf hex>`.
+  - `WebhookSignatureOptions` — adlandırılmış seçenekler: `Secret` (≥ 32 bayt), `PreviousSecret` (rotasyon), `TimestampTolerance` (varsayılan 5 dk, en çok 15 dk), `MaxBodyBytes` (varsayılan 256 KiB, en çok 16 MiB).
+  - `WebhookSignatureVerifier` — başlık, zaman damgası, sabit zamanlı imza karşılaştırması ve tekrar kontrolü; sonuç `WebhookVerificationResult`.
+  - `IWebhookReplayCache` / `InMemoryWebhookReplayCache` — doğrulanmış imzaları süre sonuna kadar tutar; kapasite dolunca güvenli tarafta kalır (reddeder). Çok örnekli dağıtımda paylaşılan bir uygulama kaydedilmelidir.
+  - `AddCknWebhookSignatures(name, ...)` — kayıt ve başlangıçta doğrulama (`ValidateOnStart`).
+  - `MapCknWebhook<TEvent>(pattern, optionsName)` — imzalı uç nokta; reddedilen istek 401, büyük gövde 413, geçersiz JSON 400.
+  - `IWebhookReceiver` / `WebhookReceiver` — uç nokta dışı (ör. kuyruktan gelen) yükler için aynı doğrulama ve `WebhookIntegrationEvent` yayımı.
+
+## Derleme Altyapısı (`build/`)
+
+- `build/StrongNaming.targets` — `Directory.Build.targets` tarafından içe aktarılır. `CknEnsureSigned` (`CKN_REQUIRE_SIGNING=true` iken imzasız derlemeyi CKN0001 ile durdurur) ve `CknResolveStrongNamePublicKey` (anahtar dosyasından `$(PublicKey)` türetir; `InternalsVisibleTo` öğeleri bunu kullanır).
+- `build/New-StrongNameKey.ps1` — yeni strong-name anahtarını depo dışında üretir ve secret için base64 kopyasını yazar. Ayrıntı: [strong-naming.md](./strong-naming.md).
 
 *(Not: Yeni klasörler veya modüller eklendiğinde bu dokümanı GÜNCELLEMEYİ UNUTMAYIN)*

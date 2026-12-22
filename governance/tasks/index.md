@@ -11,6 +11,15 @@ Bu dizin, projede yapılması hedeflenen ve sprintlere dahil edilmiş somut yaz�
 - [📄 task-004-sprint-3-resilience.md](./task-004-sprint-3-resilience.md) - Resilience, Polly vb.
 - [📄 task-005-sprint-4-observability.md](./task-005-sprint-4-observability.md) - Gözlemlenebilirlik ve Loglama
 - [📄 task-006-messaging-abstraction.md](./task-006-messaging-abstraction.md) - Multi-Provider Messaging Katmanı
+- [📄 task-007-network-http-client.md](./task-007-network-http-client.md) - CKN.Sdk.Network + CKN.Sdk.Network.Http
+- [📄 task-008-ai-dependency-fix.md](./task-008-ai-dependency-fix.md) - AI bug fix, XML docs, NU1608
+- [📄 task-009-financial.md](./task-009-financial.md) - CKN.Sdk.Financial
+- [📄 task-010-strong-name-key-rotation.md](./task-010-strong-name-key-rotation.md) - İmza anahtarını depodan kaldırma ve rotasyon (Sprint 7)
+- [📄 task-011-minver-tag-prefix.md](./task-011-minver-tag-prefix.md) - MinVer `v` etiket öneki ve yayın süreci (Sprint 7)
+- [📄 task-012-nuget-audit-and-package-cleanup.md](./task-012-nuget-audit-and-package-cleanup.md) - NuGetAudit, güvenlik sabitlemeleri, lisans uyumu (Sprint 7)
+- [📄 task-013-webhook-authentication.md](./task-013-webhook-authentication.md) - Webhook imza doğrulaması (Sprint 7)
+- [📄 task-014-exception-detail-leak.md](./task-014-exception-detail-leak.md) - Exception detay sızıntısı (Sprint 7)
+- [📄 task-015-jwt-fallback-key.md](./task-015-jwt-fallback-key.md) - Gömülü JWT yedek anahtarı (Sprint 7)
 
 *(Diğer tüm aktif/tamamlanmış görev belgeleri bu klasörde toplanır)*
 

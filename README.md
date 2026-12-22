@@ -46,7 +46,7 @@ Altyapı seçimini değiştirmek için domain kodunuza dokunmazsınız.
 
 | Paket Adı | Sürüm | Açıklama | Dokümantasyon |
 | :--- | :--- | :--- | :--- |
-| `CKN.Sdk.Messaging` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Messaging.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Messaging/) | Provider-agnostic `IEventBus` ve `IEvent` arayüzleri. | [📖 README](CKN.Sdk.Messaging/README.md) |
+| `CKN.Sdk.Messaging` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Messaging.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Messaging/) | Provider-agnostic `IEventBus` ve `IEvent` arayüzleri; HMAC imzalı webhook alımı (`MapCknWebhook`). | [📖 README](CKN.Sdk.Messaging/README.md) |
 | `CKN.Sdk.Messaging.RabbitMQ` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Messaging.RabbitMQ.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Messaging.RabbitMQ/) | RabbitMQ native client entegrasyonu, `AddCknRabbitMQ()`. | [📖 README](CKN.Sdk.Messaging.RabbitMQ/README.md) |
 | `CKN.Sdk.Messaging.Kafka` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Messaging.Kafka.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Messaging.Kafka/) | Apache Kafka (Confluent) entegrasyonu, yüksek throughput. | [📖 README](CKN.Sdk.Messaging.Kafka/README.md) |
 | `CKN.Sdk.Messaging.ServiceBus` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Messaging.ServiceBus.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Messaging.ServiceBus/) | Azure Service Bus entegrasyonu, `AddCknServiceBus()`. | [📖 README](CKN.Sdk.Messaging.ServiceBus/README.md) |
@@ -181,6 +181,10 @@ Bu projenin nasıl tasarlandığını, "Zero-Warning Policy" gibi standartları 
 | [Architecture Decision Log](governance/docs/architecture/decision-log.md) | "Neden bu teknolojiyi seçtik?" sorularının cevabı (ADR). |
 | [Sprint İndeksi](governance/sprints/index.md) | Aktif ve tamamlanmış sprint geçmişi. |
 | [AI Ajan Kuralları](.agents/rules.md) | AI ajanlarının projede uyması gereken standartlar. |
+| [CHANGELOG](CHANGELOG.md) | Sürüm notları ve kırıcı değişiklikler. |
+| [Yayın Süreci](governance/docs/architecture/nuget-publishing.md) | MinVer sürümleme, etiketleme ve NuGet yayını. |
+| [Strong Naming](governance/docs/architecture/strong-naming.md) | İmza anahtarı yönetimi ve rotasyon. |
+| [Bağımlılık Denetimi](governance/docs/architecture/dependency-audit.md) | NuGet güvenlik denetimi ve lisans uyumu. |
 
 ---
 
@@ -216,6 +220,7 @@ Bu projenin nasıl tasarlandığını, "Zero-Warning Policy" gibi standartları 
 - **Zero-Warning Policy** — `TreatWarningsAsErrors=true` global olarak aktif, CI'da uyarı = hata.
 - **3 TFM hedefi** — `net8.0`, `net9.0`, `net10.0` üçünde de testler çalışır.
 - **Native AOT uyumlu** — `IsAotCompatible=true` tüm paketlerde zorunlu.
+- **Bağımlılık güvenlik denetimi** — `NuGetAudit` doğrudan ve dolaylı paketlerde açık; yüksek ve kritik danışmalar derlemeyi kırar.
 
 ---
 
