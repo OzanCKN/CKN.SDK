@@ -1,0 +1,30 @@
+T:System.Single;Floating point is not deterministic across runtimes. Use CKN.Sdk.Game.Math.Fixed64 (DET-01).
+T:System.Double;Floating point is not deterministic across runtimes. Use CKN.Sdk.Game.Math.Fixed64 (DET-01).
+T:System.Decimal;Use CKN.Sdk.Game.Math.Fixed64 (DET-01).
+T:System.Math;System.Math is floating-point based. Use CKN.Sdk.Game.Math.FixedMath or integer helpers (DET-02).
+T:System.MathF;Use CKN.Sdk.Game.Math.FixedMath (DET-02).
+T:System.Random;Use CKN.Sdk.Game.Random generators with derived streams (DET-03).
+M:System.Guid.NewGuid;Not reproducible. Use deterministic identifiers (DET-03).
+T:System.Security.Cryptography.RandomNumberGenerator;Not reproducible. Use CKN.Sdk.Game.Random (DET-03).
+P:System.DateTime.Now;Wall-clock time breaks determinism. Simulation time is the tick counter (DET-04).
+P:System.DateTime.UtcNow;Wall-clock time breaks determinism. Simulation time is the tick counter (DET-04).
+P:System.DateTimeOffset.Now;Wall-clock time breaks determinism (DET-04).
+P:System.DateTimeOffset.UtcNow;Wall-clock time breaks determinism (DET-04).
+T:System.Diagnostics.Stopwatch;Wall-clock time breaks determinism (DET-04).
+T:System.Environment;Environment queries differ by machine and runtime (DET-04, DET-11).
+T:System.Threading.Thread;The simulation step is single-threaded (DET-06).
+T:System.Threading.Tasks.Task;The simulation step is single-threaded (DET-06).
+T:System.Threading.Tasks.Parallel;The simulation step is single-threaded (DET-06).
+T:System.Threading.ThreadPool;The simulation step is single-threaded (DET-06).
+T:System.Threading.Timer;Timers depend on wall-clock time (DET-04).
+M:System.String.GetHashCode;String hashes are randomized per process. Use CKN.Sdk.Primitives.Hashing (DET-07).
+M:System.Object.GetHashCode;Object hashes are not stable across runs. Use CKN.Sdk.Primitives.Hashing (DET-07).
+T:System.HashCode;System.HashCode uses a per-process random seed. Use CKN.Sdk.Primitives.Hashing (DET-07).
+M:System.Array.Sort``1(``0[]);Array.Sort is unstable and differs between runtimes for equal keys. Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.Array.Sort``1(``0[],System.Comparison{``0});Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.Array.Sort``1(``0[],System.Collections.Generic.IComparer{``0});Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.Collections.Generic.List`1.Sort;Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.Collections.Generic.List`1.Sort(System.Comparison{`0});Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.Collections.Generic.List`1.Sort(System.Collections.Generic.IComparer{`0});Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.MemoryExtensions.Sort``1(System.Span{``0});Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).
+M:System.MemoryExtensions.Sort``2(System.Span{``0},``1);Use CKN.Sdk.Primitives.Collections.StableSort (DET-05).

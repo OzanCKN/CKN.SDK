@@ -156,4 +156,11 @@
     <PackageVersion Include="Microsoft.Extensions.AI.Anthropic" Version="1.0.0-preview.1" />
     <PackageVersion Include="OllamaSharp" Version="5.4.30" />
   </ItemGroup>
+
+  <ItemGroup Label="Game libraries (Sprint 8)">
+    <!-- Roslyn analyzer that turns the determinism banned-API list (build/GameBannedSymbols.txt) into build errors. MIT, Microsoft. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" Version="4.14.0" />
+    <!-- Test-only oracle for the in-house xxHash64 and CRC-32 implementations. MIT, Microsoft (dotnet/runtime). -->
+    <PackageVersion Include="System.IO.Hashing" Version="10.0.16" />
+  </ItemGroup>
 </Project>

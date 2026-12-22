@@ -1,0 +1,33 @@
+<Project>
+  <!--
+    Shared settings for the dependency-free netstandard2.1 libraries (CKN.Sdk.Primitives, CKN.Sdk.Game.*).
+    Each of these project files imports this file at the top of its body, so the values below override the root
+    Directory.Build.props, which multi-targets net8.0+ for the server packages.
+
+    Why netstandard2.1 and C# 9: Unity 6.x compiles C# 9 against .NET Standard 2.1. The same IL must run on .NET 10
+    servers, Unity Mono and IL2CPP players, so one binary serves every consumer (Sprint 8 decision log entry).
+    Why zero dependencies: these assemblies are copied into Unity packages as precompiled plugins; anything they
+    reference would have to ship to every platform as well.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.1</TargetFrameworks>
+    <LangVersion>9.0</LangVersion>
+    <!-- Global using directives are a C# 10 feature. -->
+    <ImplicitUsings>disable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <!-- IsAotCompatible is only valid for net7.0 and later. -->
+    <IsAotCompatible>false</IsAotCompatible>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <Deterministic>true</Deterministic>
+    <PackageTags>ckn;game;deterministic;fixed-point;lockstep;netstandard2.1;unity</PackageTags>
+    <!-- The server packages suppress CS1591 repository-wide. Game libraries document every public API, so the
+         suppression is removed here and a missing XML comment fails the build. -->
+    <NoWarn>$(NoWarn.Replace('CS1591;', ''))</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Determinism rules DET-01 … DET-15 (CKN Strategy docs/architecture/determinism.md): banned APIs are errors. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.BannedApiAnalyzers" PrivateAssets="all" />
+    <AdditionalFiles Include="$(MSBuildThisFileDirectory)determinism/BannedSymbols.txt" />
+  </ItemGroup>
+</Project>
