@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Game.Lockstep</RootNamespace>
+    <Description>Building blocks for deterministic lockstep networking: canonical command envelopes and turn bundles with strict limits, a client turn buffer, a relay-side turn collector with anti-replay sequencing, an adaptive input-delay policy, an incremental state-hash builder and a desync detector.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Primitives\CKN.Sdk.Primitives.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.Game.Math\CKN.Sdk.Game.Math.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CKN.Sdk.Game.Tests" />
+  </ItemGroup>
+
+</Project>
