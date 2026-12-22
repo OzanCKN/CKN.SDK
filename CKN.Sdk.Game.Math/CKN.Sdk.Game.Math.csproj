@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Game.Math</RootNamespace>
+    <Description>Deterministic fixed-point math for lockstep games: Q48.16 Fixed64 scalar, binary angles, vectors, integer square root, table-based sine and cosine, CORDIC atan2 and geometry helpers. Bit-identical results on .NET, Unity Mono and IL2CPP.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="CKN.Sdk.Game.Tests" />
+    <InternalsVisibleTo Include="CKN.Sdk.Game.Benchmarks" />
+  </ItemGroup>
+
+</Project>
