@@ -12,6 +12,13 @@
   <Project Path="CKN.Sdk.Data.Dapper/CKN.Sdk.Data.Dapper.csproj" />
   <Project Path="CKN.Sdk.Data.RepoDb/CKN.Sdk.Data.RepoDb.csproj" />
   <Project Path="CKN.Sdk.EntityFramework/CKN.Sdk.EntityFramework.csproj" />
+  <Project Path="CKN.Sdk.Game.Benchmarks/CKN.Sdk.Game.Benchmarks.csproj" />
+  <Project Path="CKN.Sdk.Game.BuildCodes/CKN.Sdk.Game.BuildCodes.csproj" />
+  <Project Path="CKN.Sdk.Game.Lockstep/CKN.Sdk.Game.Lockstep.csproj" />
+  <Project Path="CKN.Sdk.Game.Math/CKN.Sdk.Game.Math.csproj" />
+  <Project Path="CKN.Sdk.Game.Random/CKN.Sdk.Game.Random.csproj" />
+  <Project Path="CKN.Sdk.Game.Replay/CKN.Sdk.Game.Replay.csproj" />
+  <Project Path="CKN.Sdk.Game.Tests/CKN.Sdk.Game.Tests.csproj" />
   <Project Path="CKN.Sdk.Infrastructure/CKN.Sdk.Infrastructure.csproj" />
   <Project Path="CKN.Sdk.MassTransit/CKN.Sdk.MassTransit.csproj" />
   <Project Path="CKN.Sdk.Messaging.Kafka/CKN.Sdk.Messaging.Kafka.csproj" />
@@ -21,6 +28,7 @@
   <Project Path="CKN.Sdk.Network/CKN.Sdk.Network.csproj" />
   <Project Path="CKN.Sdk.Network.Http/CKN.Sdk.Network.Http.csproj" />
   <Project Path="CKN.Sdk.Notification/CKN.Sdk.Notification.csproj" />
+  <Project Path="CKN.Sdk.Primitives/CKN.Sdk.Primitives.csproj" />
   <Project Path="CKN.Sdk.Scheduling.Coravel/CKN.Sdk.Scheduling.Coravel.csproj" />
   <Project Path="CKN.Sdk.Scheduling.Hangfire/CKN.Sdk.Scheduling.Hangfire.csproj" />
   <Project Path="CKN.Sdk.Scheduling.Quartz/CKN.Sdk.Scheduling.Quartz.csproj" />
