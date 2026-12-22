@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\build\CknGameLibrary.props" />
+
+  <PropertyGroup>
+    <RootNamespace>CKN.Sdk.Game.BuildCodes</RootNamespace>
+    <Description>Short, shareable text codes for game loadouts: strict Crockford Base32 with canonical padding, a versioned marker, a CRC-32 typo check, hard length limits and allocation-free decoding into a caller buffer. The game defines the binary record; the codec never interprets it.</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CKN.Sdk.Primitives\CKN.Sdk.Primitives.csproj" />
+  </ItemGroup>
+
+</Project>
