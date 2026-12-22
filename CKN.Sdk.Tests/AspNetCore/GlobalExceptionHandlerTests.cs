@@ -5,6 +5,7 @@ using CKN.Sdk.Core.Common.Results;
 using CKN.Sdk.Core.Exceptions;
 using FluentAssertions;
 using Microsoft.AspNetCore.Http;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
@@ -50,13 +51,14 @@ public class GlobalExceptionHandlerTests
     }
 
     [Fact]
-    public async Task TryHandleAsync_WithGenericException_ShouldReturnInternalServerError()
+    public async Task TryHandleAsync_WithGenericException_ShouldReturnInternalServerErrorWithoutDetails()
     {
         // Arrange
         var context = new DefaultHttpContext();
         context.Response.Body = new MemoryStream();
-        
-        var exception = new Exception("Test generic error");
+        context.TraceIdentifier = "trace-123";
+
+        var exception = new Exception("Test generic error with connection string Server=secret");
 
         // Act
         var result = await _handler.TryHandleAsync(context, exception, CancellationToken.None);
@@ -64,12 +66,56 @@ public class GlobalExceptionHandlerTests
         // Assert
         result.Should().BeTrue();
         context.Response.StatusCode.Should().Be((int)HttpStatusCode.InternalServerError);
-        
-        context.Response.Body.Seek(0, SeekOrigin.Begin);
-        var reader = new StreamReader(context.Response.Body);
-        var responseBody = await reader.ReadToEndAsync();
-        
+
+        var responseBody = await ReadBodyAsync(context);
+
         responseBody.Should().Contain("An unexpected error occurred");
-        responseBody.Should().Contain("Test generic error");
+        responseBody.Should().Contain("traceId");
+        responseBody.Should().NotContain("Test generic error");
+        responseBody.Should().NotContain("secret");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_InProduction_ShouldNotLeakExceptionMessage()
+    {
+        // Arrange
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(e => e.EnvironmentName).Returns(Environments.Production);
+        var handler = new GlobalExceptionHandler(_loggerMock.Object, environment.Object);
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        // Act
+        await handler.TryHandleAsync(context, new InvalidOperationException("internal detail"), CancellationToken.None);
+
+        // Assert
+        var responseBody = await ReadBodyAsync(context);
+        responseBody.Should().NotContain("internal detail");
+        responseBody.Should().Contain("traceId");
+    }
+
+    [Fact]
+    public async Task TryHandleAsync_InDevelopment_ShouldIncludeExceptionMessage()
+    {
+        // Arrange
+        var environment = new Mock<IHostEnvironment>();
+        environment.SetupGet(e => e.EnvironmentName).Returns(Environments.Development);
+        var handler = new GlobalExceptionHandler(_loggerMock.Object, environment.Object);
+        var context = new DefaultHttpContext();
+        context.Response.Body = new MemoryStream();
+
+        // Act
+        await handler.TryHandleAsync(context, new InvalidOperationException("developer detail"), CancellationToken.None);
+
+        // Assert
+        var responseBody = await ReadBodyAsync(context);
+        responseBody.Should().Contain("developer detail");
+    }
+
+    private static async Task<string> ReadBodyAsync(HttpContext context)
+    {
+        context.Response.Body.Seek(0, SeekOrigin.Begin);
+        using var reader = new StreamReader(context.Response.Body);
+        return await reader.ReadToEndAsync();
     }
 }
