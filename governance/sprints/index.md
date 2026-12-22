@@ -7,7 +7,7 @@ Bu dizin, projenin tüm çevik geliştirme (agile) döngülerinin, geçmiş ve a
 Yeni bir özellik veya güncelleme yapılmadan önce, ilgili aktif Sprint içerisine bir Task dosyası açılmalı ve buraya referansı eklenmelidir.
 
 ### 🏃 Aktif Sprint
-- **[Sprint 7 - Güvenlik P0 Düzeltmeleri ve Yayın Hattı](./sprint-007-security-p0.md)**
+- **[Sprint 8 - Deterministik Oyun Kütüphaneleri](./sprint-008-game-libraries.md)**
 
 ### Tüm Sprintler
 
@@ -62,6 +62,18 @@ Yeni bir özellik veya güncelleme yapılmadan önce, ilgili aktif Sprint içeri
 - [x] [task-013-webhook-authentication.md](../tasks/task-013-webhook-authentication.md) : Webhook imza doğrulaması (zaman damgası + tekrar koruması)
 - [x] [task-014-exception-detail-leak.md](../tasks/task-014-exception-detail-leak.md) : GlobalExceptionHandler'da exception detayının sızmasını durdurma
 - [x] [task-015-jwt-fallback-key.md](../tasks/task-015-jwt-fallback-key.md) : Gömülü JWT yedek anahtarının kaldırılması
+
+#### Sprint 8: Deterministik Oyun Kütüphaneleri
+**Hedef:** Unity (netstandard2.1 / C# 9) ve .NET sunucusunda bit bit aynı sonuç üreten, sıfır bağımlılıklı oyun kütüphaneleri: temel tipler, Q48.16 sabit nokta matematiği, deterministik rastgele sayılar, lockstep protokolü, imzalı tekrar dosyaları ve paylaşım kodları. Plan: [sprint-008-game-libraries.md](./sprint-008-game-libraries.md).
+**Durum:** DONE (sahip adımı: paketlerin ilk yayını bir sonraki sürüm etiketiyle; Unity Mono/IL2CPP altın hash doğrulaması oyun deposunda)
+**Görevler:**
+- [x] [task-016-primitives.md](../tasks/task-016-primitives.md) : CKN.Sdk.Primitives
+- [x] [task-017-game-math.md](../tasks/task-017-game-math.md) : CKN.Sdk.Game.Math ve benchmark
+- [x] [task-018-game-random.md](../tasks/task-018-game-random.md) : CKN.Sdk.Game.Random
+- [x] [task-019-game-lockstep.md](../tasks/task-019-game-lockstep.md) : CKN.Sdk.Game.Lockstep
+- [x] [task-020-game-replay.md](../tasks/task-020-game-replay.md) : CKN.Sdk.Game.Replay
+- [x] [task-021-game-build-codes.md](../tasks/task-021-game-build-codes.md) : CKN.Sdk.Game.BuildCodes
+- [x] [task-022-game-library-guardrails.md](../tasks/task-022-game-library-guardrails.md) : Determinizm ve bağımlılık korkulukları, çözüm ve CI entegrasyonu
 
 ## 📝 Diğer Bilgiler (Şablon Dışı Notlar)
 Yapay Zeka (AI) ajanları, yeni bir geliştirme talebi geldiğinde öncelikle hangi sprinte ait olacağına karar vermeli ve `governance/tasks` altında oluşturulan görevi bu Sprint dizinindeki ilgili Sprint başlığının altına eklemelidir. Yeni görevler için daima `task-template.md` şablonu baz alınmalıdır.

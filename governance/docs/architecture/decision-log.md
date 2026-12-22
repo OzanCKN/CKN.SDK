@@ -112,3 +112,43 @@ Bu belge, proje yaşam döngüsü boyunca alınan kritik mimari ve altyapı kara
 - **Durum:** `SecretKey` yoksa koda gömülü bir yedek anahtar ve varsayılan issuer/audience kullanılıyordu; bu anahtar kaynak kodda herkese açıktı ve token sahteciliğine izin veriyordu.
 - **Karar:** Yedek anahtar ve varsayılanlar kaldırıldı. Yerel JWT etkinken `SecretKey` (en az 32 bayt), `Issuer` ve `Audience` zorunlu; eksikse uygulama başlarken `InvalidOperationException` fırlatılır.
 - **Sonuçlar:** Yanlış yapılandırma üretime ulaşmadan yakalanır. Bu ayarlara güvenen tüketiciler değerleri secret store veya ortam değişkeninden vermelidir.
+
+### 2026-12-22 - Oyun Kütüphaneleri: netstandard2.1, C# 9 ve Sıfır Bağımlılık (Sprint 8, task 016 ve 022)
+- **Durum:** CKN Strategy RTS'nin simülasyonu Unity istemcisinde ve .NET sunucusundaki doğrulayıcıda aynı ikiliyle çalışmalıdır. Unity 6.x yalnızca .NET Standard 2.1 ve C# 9 destekler; mevcut SDK paketleri `net8.0+` hedeflediği için Unity'de kullanılamaz.
+- **Karar:** Oyun kütüphaneleri yalnızca `netstandard2.1` ve `LangVersion 9.0` hedefler (`build/CknGameLibrary.props`), çalışma zamanı bağımlılığı taşımaz ve sunucu paketlerine başvuramaz. Kural `ArchitectureTests` ile her test koşusunda doğrulanır. Ortak temel tipler `CKN.Sdk.Core`'dan kopyalanmadı, Unity'ye uygun biçimde `CKN.Sdk.Primitives` içinde yeniden tasarlandı.
+- **Sonuçlar:** Aynı DLL Unity (Mono/IL2CPP) ve .NET 8/9/10'da çalışır. `record`, `init`, `Int128`, `BitOperations` gibi modern özellikler bu paketlerde kullanılamaz; 128 bit aritmetik `WideMath` içinde elle yazıldı.
+
+### 2026-12-22 - Determinizm İçin Yasaklı API Analizörü (Sprint 8, task 022)
+- **Durum:** Kayan nokta, `System.Random`, duvar saati, iş parçacıkları, süreç başına rastgele hash ve kararsız sıralama lockstep oyunlarında desync'e yol açar; kod incelemesi tek başına yakalayamaz.
+- **Karar:** `Microsoft.CodeAnalysis.BannedApiAnalyzers` 4.14.0 (MIT, yalnızca derleme zamanı, `PrivateAssets=all`) ve `build/determinism/BannedSymbols.txt`. Her yasak, gerekçe ve alternatif ile listelenir (RS0030 hata). Tek istisna `FixedConvert` (sunum ve araçlar için kayan nokta dönüşümü; dosya düzeyinde gerekçeli bastırma).
+- **Sonuçlar:** Yasaklı bir API derlemeyi kırar. Oyun deposundaki simülasyon projesi aynı listeyi kullanacaktır.
+
+### 2026-12-22 - Q48.16 Sabit Nokta ve Tamsayı Çekirdekleri (Sprint 8, task 017)
+- **Durum:** Simülasyon kayan nokta kullanamaz; sabit nokta biçimi ve karekök/bölme algoritmaları hem doğruluk hem performans açısından seçilmeliydi.
+- **Karar:** `Fixed64` = Q48.16. Ölçüm (Ryzen 7 5800X, .NET 10): çarpma Q48.16 4,46 ns, Q32.32 (donanım `Int128` ile) 6,45 ns; bölme 11,40 / 10,47 ns. `netstandard2.1`'de `Int128` olmadığı için Q32.32 çarpması yazılımla daha da yavaş olurdu. Karekök tohum tablosu + iki Newton adımı + dalsız düzeltmeye (bit-bit yönteme göre ≈ 12×), 128/64 bölme Knuth D algoritmasına (kaydır-çıkar döngüsüne göre ≈ 11×) geçirildi. Dalsız `LeadingZeroCount` %50 daha yavaş ölçüldüğü için alınmadı. Taşma sarar; `TryAdd`/`TryMultiply` bildirir; `MultiplyDivide` 128 bit ara değerle tek yuvarlama yapar.
+- **Sonuçlar:** `FixedMath.Sqrt` 76,65 → 16,88 ns. Tüm sonuçlar `BigInteger` oracle'larıyla bit bit aynı; altın hash algoritma değişikliğinden sonra değişmedi. Ölçüm tabloları: [game-libraries.md](./game-libraries.md#performans-ölçümleri).
+
+### 2026-12-22 - Hash Tabanlı Rastgele Akış Türetme (Sprint 8, task 018)
+- **Durum:** Tek bir paylaşılan üreteç, sistemlerin çağrı sırasına bağımlılık yaratır; bir sisteme eklenen tek bir çağrı tüm maçın rastgele dizisini kaydırır ve eski tekrar dosyalarını bozar.
+- **Karar:** Varsayılan üreteç xoshiro256** (alternatif PCG32); her sistem ve tick için tohum `xxHash64(maçTohumu, sistemId, tick)` ile türetilir, `SplitMix64` ile genişletilir. Sistem kimlikleri adlardan FNV-1a ile üretilir.
+- **Sonuçlar:** Sistemler birbirinin rastgele dizisini etkilemez; aynı girdi her platformda aynı akışı verir.
+
+### 2026-12-22 - Lockstep Tel Biçimi v1 ve Relay Korumaları (Sprint 8, task 019)
+- **Durum:** Oyuncu başına ≈ 4 kbit/s bant genişliği bütçesi (paket ≤ 1200 bayt) ve kötü niyetli istemcilere karşı dayanıklı bir relay gerekiyordu.
+- **Karar:** Sürüm baytlı, kanonik VarInt'li, oyuncu yuvası telde taşınmayan (bağlantıdan alınan) grup biçimi; kanonik sıralı tur paketi. Relay'de çözümlemeden önce token bucket hız sınırı, oyuncu başına kesin artan sıra numarası, 16 turluk pencere, geri gitmeyen tur ataması, kapasiteye göre erteleme ve ihlal sayacı. Giriş gecikmesi RFC 6298 tamsayı tahminiyle 2–4 tur. Desync tespiti xxHash64 durum özetiyle, yetkili veya çoğunluk modunda.
+- **Sonuçlar:** Biçim değişikliği sürüm baytının artırılmasını gerektirir. Sınırlar `LockstepLimits` ile maç başına ayarlanabilir; kurucu tutarsız sınırları (ör. patlama kovası < grup boyutu) reddeder.
+
+### 2026-12-22 - Tekrar Dosyası v1 ve Yönetilen ECDSA P-256 Doğrulama (Sprint 8, task 020)
+- **Durum:** Tekrar dosyaları maç sonucunun kanıtıdır ve güvenilmez girdidir. Platform kripto kütüphanesi Unity hedefleri (konsol, mobil, IL2CPP) arasında tutarlı değildir.
+- **Karar:** Kayıt tabanlı konteyner, isteğe bağlı Deflate, tüm kayıtlar için sınırlar ve sıkıştırma bombası koruması, `SHA-256("CKNR-DIGEST-1" ‖ kayıtlar)` özeti, 64 baytlık ECDSA P-256 imzası. Doğrulama `BigInteger` tabanlı yönetilen P-256 uygulamasıyla (Jacobian koordinatlar, Shamir hilesi, FIPS 186-4 sabitleri; eğri ve aralık kontrolleri). İmzalama sunucuda platform `ECDsa` ile yapılır ve yönetilen doğrulayıcıyla hemen tekrar doğrulanır.
+- **Sonuçlar:** Doğrulama her platformda aynı kodla çalışır. RFC 6979 vektörleri ve platform `ECDsa` ile çapraz testler net8/9/10'da geçer. Doğrulama sabit zamanlı değildir; yalnızca açık veriler (açık anahtar, imza) işlendiği için yan kanal riski yoktur.
+
+### 2026-12-22 - Paylaşım Kodu BC1 Biçimi (Sprint 8, task 021)
+- **Durum:** Oyuncular yapılandırmaları sohbet ve forumlarda paylaşır; kodlar kısa, insan dostu ve hataya dayanıklı olmalı, ayrıştırıcı ise güvenilmez girdiye karşı sınırlı çalışmalıdır.
+- **Karar:** `BC1-<Crockford Base32 yük>-<CRC-32 düşük 20 bit>`; büyük/küçük harf duyarsız, O/I/L düzeltmeli, U reddi, kesin dolgu, en fazla 96 karakter, bellek ayırmayan çözümleme.
+- **Sonuçlar:** Tek sembol hataları ve komşu sembol yer değiştirmelerinin tamamı yakalanır (20.000+ test vakası). Yük düzeni oyuna aittir; README örnek bağdaştırıcı içerir.
+
+### 2026-12-22 - System.IO.Hashing Yalnızca Test Oracle'ı (Sprint 8, task 016)
+- **Durum:** CRC-32 ve xxHash64 uygulamalarının bağımsız bir referansla doğrulanması gerekiyordu; ancak oyun kütüphaneleri bağımlılık taşıyamaz.
+- **Karar:** `System.IO.Hashing` 10.0.16 (MIT) yalnızca `CKN.Sdk.Game.Tests` projesine eklendi; kütüphaneler kendi uygulamalarını kullanır.
+- **Sonuçlar:** Tüketicilere yeni bağımlılık geçmez; hash uygulamaları Microsoft'un uygulamasıyla bit bit karşılaştırılır.

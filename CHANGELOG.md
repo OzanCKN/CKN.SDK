@@ -26,6 +26,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini i
 
 ### Eklenenler
 
+- **Oyun kütüphaneleri (Sprint 8, `netstandard2.1` / C# 9, sıfır bağımlılık):** `CKN.Sdk.Primitives` (Result/Error, Guard, Id, FNV-1a/xxHash64/CRC-32, kanonik VarInt, span okuyucu/yazıcı, kararlı sıralama), `CKN.Sdk.Game.Math` (Q48.16 `Fixed64`, açı, vektör, karekök, trigonometri, geometri), `CKN.Sdk.Game.Random` (xoshiro256**, PCG32, SplitMix64, akış türetme), `CKN.Sdk.Game.Lockstep` (tel biçimi v1, tur tamponu, relay toplayıcısı, uyarlanır giriş gecikmesi, desync dedektörü), `CKN.Sdk.Game.Replay` (imzalı tekrar konteyneri v1, yönetilen ECDSA P-256 doğrulayıcı), `CKN.Sdk.Game.BuildCodes` (`BC1` paylaşım kodları). Ayrıntı: [game-libraries.md](governance/docs/architecture/game-libraries.md).
+- `build/CknGameLibrary.props` ve `build/determinism/BannedSymbols.txt`: oyun kütüphanelerinde determinizmi bozan API'ler derleme hatasıdır.
 - `WebhookSignature`, `WebhookSignatureOptions`, `WebhookSignatureVerifier`, `WebhookVerificationResult`, `IWebhookReplayCache`, `InMemoryWebhookReplayCache`, `AddCknWebhookSignatures`.
 - `GlobalExceptionHandler` yanıtlarına `traceId` uzantısı.
 - `build/StrongNaming.targets` (CKN0001 imza zorunluluğu, `InternalsVisibleTo` için türetilmiş public key) ve `build/New-StrongNameKey.ps1`.
@@ -37,3 +39,4 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini i
 - CI pull request'lerde de çalışır, .NET 8/9/10 SDK'larını kurar ve açık içeren paket raporunu basar.
 - `Directory.Packages.props` içindeki yinelenen girdiler silindi (MediatR 14.2.0, Hangfire 1.8.14, Microsoft.SemanticKernel 1.80.1, Meilisearch 0.15.3); etkin sürümler değişmedi.
 - Testler FluentAssertions 7.2.2 (Apache-2.0) kullanır; tüketicileri etkilemez.
+- Merkezi paket sürümlerine `Microsoft.CodeAnalysis.BannedApiAnalyzers` 4.14.0 (yalnızca derleme analizörü) ve `System.IO.Hashing` 10.0.16 (yalnızca test oracle'ı) eklendi; oyun kütüphanelerinin çalışma zamanı bağımlılığı yoktur.

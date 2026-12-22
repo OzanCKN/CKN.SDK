@@ -122,6 +122,19 @@ Altyapı seçimini değiştirmek için domain kodunuza dokunmazsınız.
 | :--- | :--- | :--- | :--- |
 | `CKN.Sdk.Financial` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Financial.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Financial/) | Piyasa takvimi (BIST/NYSE), OHLC agregasyonu, WAC portföy matematiği. | [📖 README](src/CKN.Sdk.Financial/README.md) |
 
+### 🎮 Oyun (Deterministik Simülasyon, `netstandard2.1`)
+
+Unity ve .NET sunucusunda bit bit aynı sonuç üreten, sıfır bağımlılıklı kütüphaneler. Sunucu paketlerine bağımlı değildir. Ayrıntı: [game-libraries.md](governance/docs/architecture/game-libraries.md).
+
+| Paket Adı | Sürüm | Açıklama | Dokümantasyon |
+| :--- | :--- | :--- | :--- |
+| `CKN.Sdk.Primitives` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Primitives.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Primitives/) | Result/Error, Guard, kararlı hash'ler, kanonik VarInt, span okuyucu/yazıcı, kararlı sıralama. | [📖 README](CKN.Sdk.Primitives/README.md) |
+| `CKN.Sdk.Game.Math` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Game.Math.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Game.Math/) | Q48.16 sabit nokta, açı, vektör, karekök, trigonometri, geometri. | [📖 README](CKN.Sdk.Game.Math/README.md) |
+| `CKN.Sdk.Game.Random` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Game.Random.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Game.Random/) | xoshiro256**, PCG32, hash ile akış türetme, karıştırma ve ağırlıklı seçim. | [📖 README](CKN.Sdk.Game.Random/README.md) |
+| `CKN.Sdk.Game.Lockstep` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Game.Lockstep.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Game.Lockstep/) | Lockstep tel biçimi, relay toplayıcısı, uyarlanır giriş gecikmesi, desync tespiti. | [📖 README](CKN.Sdk.Game.Lockstep/README.md) |
+| `CKN.Sdk.Game.Replay` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Game.Replay.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Game.Replay/) | İmzalı tekrar dosyası, yönetilen ECDSA P-256 doğrulama. | [📖 README](CKN.Sdk.Game.Replay/README.md) |
+| `CKN.Sdk.Game.BuildCodes` | [![NuGet](https://img.shields.io/nuget/v/CKN.Sdk.Game.BuildCodes.svg?style=flat-square&label=)](https://www.nuget.org/packages/CKN.Sdk.Game.BuildCodes/) | `BC1-…` paylaşım kodları (Crockford Base32 + CRC). | [📖 README](CKN.Sdk.Game.BuildCodes/README.md) |
+
 ---
 
 ## 🚀 Hızlı Başlangıç
@@ -185,6 +198,7 @@ Bu projenin nasıl tasarlandığını, "Zero-Warning Policy" gibi standartları 
 | [Yayın Süreci](governance/docs/architecture/nuget-publishing.md) | MinVer sürümleme, etiketleme ve NuGet yayını. |
 | [Strong Naming](governance/docs/architecture/strong-naming.md) | İmza anahtarı yönetimi ve rotasyon. |
 | [Bağımlılık Denetimi](governance/docs/architecture/dependency-audit.md) | NuGet güvenlik denetimi ve lisans uyumu. |
+| [Oyun Kütüphaneleri](governance/docs/architecture/game-libraries.md) | Deterministik simülasyon kuralları, tel biçimleri ve performans ölçümleri. |
 
 ---
 
@@ -208,6 +222,7 @@ Bu projenin nasıl tasarlandığını, "Zero-Warning Policy" gibi standartları 
 | **`CKN.Sdk.Search`** | Elasticsearch · Meilisearch · NRedisStack | 🟢 Hazır |
 | **`CKN.Sdk.SourceGenerators`** | Roslyn AOT source generator | 🟡 Geliştiriliyor |
 | **`CKN.Sdk.Financial`** | Market takvimi, OHLC, portföy matematiği | 🟢 Hazır |
+| **`CKN.Sdk.Primitives` + `CKN.Sdk.Game.*`** | Sabit nokta, rastgele, lockstep, replay, paylaşım kodu (`netstandard2.1`) | 🟢 Hazır (ilk yayın bir sonraki etiketle) |
 | **`CKN.Sdk.Network.Flurl`** | Flurl.Http provider | 🔵 Planlanıyor |
 | **`CKN.Sdk.Network.RestSharp`** | RestSharp provider | 🔵 Planlanıyor |
 | **`CKN.Sdk.Network.Refit`** | Refit (interface-based) provider | 🔵 Planlanıyor |
@@ -218,7 +233,8 @@ Bu projenin nasıl tasarlandığını, "Zero-Warning Policy" gibi standartları 
 
 - **%100 TDD zorunluluğu** — her provider xUnit, Moq ve FluentAssertions ile test edilir.
 - **Zero-Warning Policy** — `TreatWarningsAsErrors=true` global olarak aktif, CI'da uyarı = hata.
-- **3 TFM hedefi** — `net8.0`, `net9.0`, `net10.0` üçünde de testler çalışır.
+- **3 TFM hedefi** — `net8.0`, `net9.0`, `net10.0` üçünde de testler çalışır. Oyun kütüphaneleri yalnızca `netstandard2.1` hedefler (Unity uyumu); testleri yine üç çalışma zamanında koşar.
+- **Determinizm korkulukları** — oyun kütüphanelerinde kayan nokta, `System.Random`, saat ve kararsız sıralama derleme hatasıdır; altın hash testleri sonuçların bit bit aynı kaldığını doğrular.
 - **Native AOT uyumlu** — `IsAotCompatible=true` tüm paketlerde zorunlu.
 - **Bağımlılık güvenlik denetimi** — `NuGetAudit` doğrudan ve dolaylı paketlerde açık; yüksek ve kritik danışmalar derlemeyi kırar.
 

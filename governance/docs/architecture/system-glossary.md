@@ -154,9 +154,56 @@ Provider-agnostic mesajlaşma çekirdeği (`AddCknMessaging`) ve imzalı webhook
   - `MapCknWebhook<TEvent>(pattern, optionsName)` — imzalı uç nokta; reddedilen istek 401, büyük gövde 413, geçersiz JSON 400.
   - `IWebhookReceiver` / `WebhookReceiver` — uç nokta dışı (ör. kuyruktan gelen) yükler için aynı doğrulama ve `WebhookIntegrationEvent` yayımı.
 
+## Oyun Kütüphaneleri (Sprint 8, `netstandard2.1` / C# 9)
+
+Unity istemcisi ve .NET sunucusu tarafından ortak kullanılan, sıfır çalışma zamanı bağımlılıklı deterministik kütüphaneler. Sunucu paketlerine (`CKN.Sdk.Core` dahil) başvuramazlar. Kurallar, tel biçimleri ve ölçümler: [game-libraries.md](./game-libraries.md).
+
+### 25. `CKN.Sdk.Primitives`
+Oyun kütüphanelerinin ortak temel tipleri.
+- **Çekirdek:** `Error`, `Result`, `Result<T>`, `Guard` (`NotNull`, `NotNullOrEmpty`, `NotNegative`, `Positive`, `InRange`; `null` için `ArgumentNullException`), `Id<TTag>` (tip güvenli `int` kimlik; 0 = yok).
+- **Hashing:** `Fnv1a` (32/64), `XxHash64` (tek seferlik + akış), `Crc32` (IEEE, `Append` ile zincirleme). `string.GetHashCode` yerine bunlar kullanılır.
+- **Binary:** `VarInt` (kanonik LEB128; fazladan sıfır baytı reddeder), `SpanWriter` (taşmada yapışkan hata), `SpanReader` (başarısız okuma konumu ilerletmez), `ByteBufferWriter`.
+- **Collections:** `StableSort` (kararlı birleştirmeli sıralama; `Array.Sort` yerine), `SortedArrayDictionary<TKey, TValue>` (deterministik sıralı sözlük).
+
+### 26. `CKN.Sdk.Game.Math`
+Q48.16 sabit nokta matematiği; yalnızca tamsayı işlemleri.
+- `Fixed64` (skaler; `RawValue`, `MultiplyDivide`, `TryAdd`, `TryMultiply`), `FixedAngle` (2^16 birim = tam tur), `FixedVector2`, `FixedVector3`, `FixedRect`.
+- `FixedMath` — `Sqrt` (tablo + Newton), `IntegerSqrt`, `Sin`/`Cos` (çeyrek dalga tablosu), `Atan2` (CORDIC).
+- `FixedGeometry` — doğru parçası ve çoklu çizgi üzerinde en yakın nokta/uzaklık, yön (`Orientation`), parça kesişimi, çoklu çizgi uzunluğu ve üzerinde mesafeye göre nokta (cephe hattı hesapları için). `FixedConvert` — yalnızca sunum/araçlar için kayan nokta dönüşümü (simülasyonda yasak).
+- İç: `WideMath` (128 bit çarpma, Knuth D bölme, karekök), `SqrtSeeds`, `TrigTables`.
+
+### 27. `CKN.Sdk.Game.Random`
+Sürümden bağımsız deterministik rastgele sayılar.
+- `SplitMix64` (tohum genişletme), `Xoshiro256StarStar` (varsayılan), `Pcg32`; ortak arayüz `IRandomSource`.
+- `RandomStreams.Derive(maçTohumu, sistemId, tick)` — her sistem ve tick için bağımsız akış; `SystemId(ad)` FNV-1a ile.
+- `RandomExtensions` — sapmasız `NextInt`/`NextLong`, `NextChance`, `NextFixed01`/`NextFixed`, `Shuffle`, `WeightedPick`.
+
+### 28. `CKN.Sdk.Game.Lockstep`
+Lockstep komut/tur protokolü (tel biçimi v1).
+- `CommandEnvelope`, `CommandBatch` (istemci → relay), `TurnBundle` (relay → herkes), `LockstepCodec`, `LockstepLimits` (varsayılan 16 oyuncu, 1200 baytlık grup/paket), `LockstepError`.
+- `TurnBuffer` (istemci tur tamponu), `TurnCollector` + `SubmitResult` (relay: hız sınırı, tekrar koruması, tur penceresi, erteleme).
+- `AdaptiveInputDelayPolicy` (`IInputDelayPolicy`; RFC 6298 tahmini, 2–4 tur).
+- `StateHashBuilder` → `StateChecksum`; `DesyncDetector` (`ChecksumMode.Authoritative` / `Majority`) → `DesyncEvent`.
+
+### 29. `CKN.Sdk.Game.Replay`
+İmzalı tekrar (replay) konteyneri (biçim v1, `"CKNR"`).
+- `ReplayWriter` (akış tabanlı, isteğe bağlı Deflate; `Complete` özet döner, `AppendSignature`), `ReplayReader` (`TryOpen` + `TryReadNext`; kalıcı hata; `VerifySignature`).
+- `ReplayHeader`, `ReplayFooter`, `ReplayRecord`, `ReplayRecordKind`, `ReplayLimits`, `ReplayError`, `ReplayFormat`.
+- `Cryptography.P256` (yönetilen ECDSA P-256 doğrulayıcı), `Cryptography.ReplaySignature` (sunucuda imzalama + öz doğrulama, açık anahtar dışa aktarma).
+
+### 30. `CKN.Sdk.Game.BuildCodes`
+Paylaşılabilir yapı kodları (`BC1-<yük>-<kontrol>`).
+- `CrockfordBase32` (O→0, I/L→1 düzeltmesi, kesin dolgu), `BuildCodeCodec` (`Encode`, bellek ayırmayan `TryDecode`, `TryNormalize`), `BuildCodeOptions`, `BuildCodeError`.
+
+### Paketlenmeyen projeler
+- `CKN.Sdk.Game.Tests` — oyun kütüphanelerinin testleri (net8/9/10; oracle, referans vektörü, bulanık, mimari ve altın hash testleri).
+- `CKN.Sdk.Game.Benchmarks` — Q48.16 / Q32.32 ve sıcak yol ölçümleri (`dotnet run -c Release --project CKN.Sdk.Game.Benchmarks`).
+
 ## Derleme Altyapısı (`build/`)
 
 - `build/StrongNaming.targets` — `Directory.Build.targets` tarafından içe aktarılır. `CknEnsureSigned` (`CKN_REQUIRE_SIGNING=true` iken imzasız derlemeyi CKN0001 ile durdurur) ve `CknResolveStrongNamePublicKey` (anahtar dosyasından `$(PublicKey)` türetir; `InternalsVisibleTo` öğeleri bunu kullanır).
 - `build/New-StrongNameKey.ps1` — yeni strong-name anahtarını depo dışında üretir ve secret için base64 kopyasını yazar. Ayrıntı: [strong-naming.md](./strong-naming.md).
+- `build/CknGameLibrary.props` — oyun kütüphanelerinin ortak ayarları: yalnızca `netstandard2.1`, `LangVersion 9.0`, `latest-recommended` analiz, eksik XML belgesi hata, BannedApiAnalyzers.
+- `build/determinism/BannedSymbols.txt` — determinizmi bozan API listesi (kayan nokta, `System.Random`, saat, iş parçacığı, rastgele tohumlu hash, kararsız sıralama); kullanım RS0030 derleme hatasıdır. Analizör dosyayı yalnızca bu adla tanır.
 
 *(Not: Yeni klasörler veya modüller eklendiğinde bu dokümanı GÜNCELLEMEYİ UNUTMAYIN)*

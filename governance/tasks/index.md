@@ -20,6 +20,13 @@ Bu dizin, projede yapılması hedeflenen ve sprintlere dahil edilmiş somut yaz�
 - [📄 task-013-webhook-authentication.md](./task-013-webhook-authentication.md) - Webhook imza doğrulaması (Sprint 7)
 - [📄 task-014-exception-detail-leak.md](./task-014-exception-detail-leak.md) - Exception detay sızıntısı (Sprint 7)
 - [📄 task-015-jwt-fallback-key.md](./task-015-jwt-fallback-key.md) - Gömülü JWT yedek anahtarı (Sprint 7)
+- [📄 task-016-primitives.md](./task-016-primitives.md) - CKN.Sdk.Primitives (Sprint 8)
+- [📄 task-017-game-math.md](./task-017-game-math.md) - CKN.Sdk.Game.Math ve benchmark (Sprint 8)
+- [📄 task-018-game-random.md](./task-018-game-random.md) - CKN.Sdk.Game.Random (Sprint 8)
+- [📄 task-019-game-lockstep.md](./task-019-game-lockstep.md) - CKN.Sdk.Game.Lockstep (Sprint 8)
+- [📄 task-020-game-replay.md](./task-020-game-replay.md) - CKN.Sdk.Game.Replay (Sprint 8)
+- [📄 task-021-game-build-codes.md](./task-021-game-build-codes.md) - CKN.Sdk.Game.BuildCodes (Sprint 8)
+- [📄 task-022-game-library-guardrails.md](./task-022-game-library-guardrails.md) - Oyun kütüphanesi korkulukları, çözüm ve CI (Sprint 8)
 
 *(Diğer tüm aktif/tamamlanmış görev belgeleri bu klasörde toplanır)*
 
