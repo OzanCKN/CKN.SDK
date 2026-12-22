@@ -12,4 +12,9 @@
     <PackageReference Include="System.IdentityModel.Tokens.Jwt" />
   </ItemGroup>
 
+  <ItemGroup Label="Security pins">
+    <!-- Patched versions of vulnerable transitive packages (governance/docs/architecture/dependency-audit.md). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+  </ItemGroup>
+
 </Project>

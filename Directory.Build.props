@@ -4,9 +4,22 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <NuGetAudit>false</NuGetAudit>
-    <SignAssembly>true</SignAssembly>
-    <AssemblyOriginatorKeyFile>$(MSBuildThisFileDirectory)ckn.snk</AssemblyOriginatorKeyFile>
+
+    <!-- Dependency vulnerability audit (Sprint 7, task 012): direct and transitive packages, every severity.
+         High (NU1903) and critical (NU1904) advisories fail the build through TreatWarningsAsErrors. Low and moderate
+         advisories stay visible as warnings until they are triaged: upgrade the package, or add a NuGetAuditSuppress
+         item with the reason recorded in governance/docs/architecture/dependency-audit.md. -->
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);NU1901;NU1902</WarningsNotAsErrors>
+
+    <!-- Package versions come from v-prefixed release tags, for example v1.0.0-preview.4 (Sprint 7, task 011).
+         The v0.4.0 tag was created after v1.0.0-preview.4, so it is the nearest tag on main; the minimum keeps untagged
+         builds at 1.0.0-alpha.0.<height> instead of 0.4.1-alpha. Release versions always come from a tag. -->
+    <MinVerTagPrefix>v</MinVerTagPrefix>
+    <MinVerMinimumMajorMinor>1.0</MinVerMinimumMajorMinor>
+
     <Authors>CKN Teknoloji</Authors>
     <Company>CKN</Company>
     <Description>Enterprise Architecture module for $(MSBuildProjectName). Provides core SDK functionality for the CKN ecosystem.</Description>
@@ -16,9 +29,9 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
-    <NoWarn>$(NoWarn);CS1591;SKEXP0010;IL2026;IL3050;IL2075;NU1902;NU1903;NU1904;NU1506;CS0105;CS8629;IL2091;NU1605;NU1603;NU1510;NU1511</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;SKEXP0010;IL2026;IL3050;IL2075;CS0105;CS8629;IL2091;NU1605;NU1603;NU1510;NU1511</NoWarn>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    
+
     <!-- SourceLink and Debugging -->
     <PublishRepositoryUrl>true</PublishRepositoryUrl>
     <EmbedUntrackedSources>true</EmbedUntrackedSources>
@@ -27,6 +40,14 @@
 
     <!-- AOT Compatibility baseline -->
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
+  </PropertyGroup>
+
+  <!-- Strong naming (Sprint 7, task 010). The key pair is never stored in this repository: release builds set the
+       CKN_SNK_PATH environment variable to a key file restored from the CKN_SNK_BASE64 secret, and local or pull-request
+       builds stay unsigned. CKN_REQUIRE_SIGNING=true turns a missing key into a build error (build/StrongNaming.targets). -->
+  <PropertyGroup Condition="'$(CKN_SNK_PATH)' != ''">
+    <SignAssembly>true</SignAssembly>
+    <AssemblyOriginatorKeyFile>$(CKN_SNK_PATH)</AssemblyOriginatorKeyFile>
   </PropertyGroup>
 
   <!-- Include README and Tools in all packages -->

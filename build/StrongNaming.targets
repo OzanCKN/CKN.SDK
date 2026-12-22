@@ -1,0 +1,73 @@
+<Project>
+  <!--
+    Strong naming support (Sprint 7, task 010).
+
+    Directory.Build.props turns signing on only when CKN_SNK_PATH points to a key file. This file adds two things:
+
+    1. CknEnsureSigned: when CKN_REQUIRE_SIGNING is true (release workflow), an unsigned build is an error, so a missing
+       secret can never publish unsigned packages.
+    2. CknResolveStrongNamePublicKey: InternalsVisibleTo needs the full public key of the friend assembly when the build
+       is signed. Instead of hardcoding it (which breaks on every key rotation), the public key is derived from the key
+       file at build time and exposed as $(PublicKey); the .NET SDK appends it to every InternalsVisibleTo item.
+  -->
+
+  <Target Name="CknEnsureSigned"
+          BeforeTargets="CoreCompile"
+          Condition="'$(CKN_REQUIRE_SIGNING)' == 'true' and '$(SignAssembly)' != 'true'">
+    <Error Code="CKN0001"
+           Text="CKN_REQUIRE_SIGNING is true but CKN_SNK_PATH does not point to the strong-name key. Release packages must be signed; restore the key from the CKN_SNK_BASE64 secret." />
+  </Target>
+
+  <Target Name="CknResolveStrongNamePublicKey"
+          BeforeTargets="GetAssemblyAttributes"
+          Condition="'$(SignAssembly)' == 'true' and '$(PublicKey)' == '' and '$(AssemblyOriginatorKeyFile)' != '' and '@(InternalsVisibleTo)' != ''">
+    <CknGetStrongNamePublicKey KeyFile="$(AssemblyOriginatorKeyFile)">
+      <Output TaskParameter="PublicKey" PropertyName="PublicKey" />
+    </CknGetStrongNamePublicKey>
+  </Target>
+
+  <UsingTask TaskName="CknGetStrongNamePublicKey"
+             TaskFactory="RoslynCodeTaskFactory"
+             AssemblyFile="$(MSBuildToolsPath)/Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <KeyFile ParameterType="System.String" Required="true" />
+      <PublicKey ParameterType="System.String" Output="true" />
+    </ParameterGroup>
+    <Task>
+      <Using Namespace="System" />
+      <Using Namespace="System.IO" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        // A .snk file is a CryptoAPI PRIVATEKEYBLOB (little-endian):
+        //   BLOBHEADER  bType=0x07, bVersion, reserved(2), aiKeyAlg(4)        bytes 0..7
+        //   RSAPUBKEY   magic "RSA2", bitLength(4), publicExponent(4)          bytes 8..19
+        //   modulus     bitLength/8 bytes, followed by the private parts
+        // The strong-name public key is SigAlgID(4) + HashAlgID(4) + cbPublicKey(4) followed by the same header and
+        // modulus as a PUBLICKEYBLOB (bType=0x06, magic "RSA1"). This matches what the C# compiler embeds.
+        var blob = File.ReadAllBytes(KeyFile);
+        if (blob.Length < 20 || blob[0] != 0x07 || BitConverter.ToUInt32(blob, 8) != 0x32415352u)
+        {
+            Log.LogError("CKN0002: '" + KeyFile + "' is not a strong-name key pair (expected an RSA PRIVATEKEYBLOB).");
+            return false;
+        }
+
+        var modulusLength = BitConverter.ToInt32(blob, 12) / 8;
+        var publicBlobLength = 20 + modulusLength;
+        if (blob.Length < publicBlobLength)
+        {
+            Log.LogError("CKN0002: '" + KeyFile + "' is truncated.");
+            return false;
+        }
+
+        var key = new byte[12 + publicBlobLength];
+        BitConverter.GetBytes(0x00002400u).CopyTo(key, 0);   // CALG_RSA_SIGN
+        BitConverter.GetBytes(0x00008004u).CopyTo(key, 4);   // CALG_SHA1
+        BitConverter.GetBytes((uint)publicBlobLength).CopyTo(key, 8);
+        Array.Copy(blob, 0, key, 12, publicBlobLength);
+        key[12] = 0x06;                                      // PUBLICKEYBLOB
+        BitConverter.GetBytes(0x31415352u).CopyTo(key, 20);  // "RSA1"
+
+        PublicKey = BitConverter.ToString(key).Replace("-", string.Empty).ToLowerInvariant();
+      ]]></Code>
+    </Task>
+  </UsingTask>
+</Project>

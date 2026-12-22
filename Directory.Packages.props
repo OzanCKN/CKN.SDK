@@ -2,6 +2,26 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
+  <!--
+    Rules (Sprint 7, task 012):
+    - One PackageVersion per package id (package ids are case-insensitive); NU1506 is not suppressed.
+    - Only free open-source licenses that allow commercial use. Packages that moved to paid licenses are pinned to
+      their last open-source line: MediatR 12.x (13+ commercial), MassTransit 8.x (9+ commercial),
+      FluentAssertions 7.x (8+ non-commercial only).
+    - Every advisory is triaged in governance/docs/architecture/dependency-audit.md.
+  -->
+  <ItemGroup Label="Security pins for transitive dependencies">
+    <!-- Patched versions of vulnerable transitive packages. The affected projects reference them explicitly (marked
+         "Security pin"); remove both once no parent needs the old version. Global transitive pinning is not used
+         because the older central pins would then conflict (NU1109) across the whole graph.
+         Advisories and parents: governance/docs/architecture/dependency-audit.md. -->
+    <PackageVersion Include="MessagePack" Version="3.1.12" />
+    <PackageVersion Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Bcl.Memory" Version="10.0.16" />
+    <PackageVersion Include="Newtonsoft.Json" Version="13.0.4" />
+    <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="10.0.16" />
+    <PackageVersion Include="System.Text.Json" Version="10.0.16" />
+  </ItemGroup>
   <ItemGroup>
     <!-- Tooling / Testing -->
     <PackageVersion Include="Azure.Extensions.AspNetCore.Configuration.Secrets" Version="1.3.1" />
@@ -9,7 +29,7 @@
     <PackageVersion Include="BCrypt.Net-Next" Version="4.2.0" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.12" />
     <PackageVersion Include="NetArchTest.Rules" Version="1.3.2" />
-    <PackageVersion Include="MeiliSearch" Version="0.20.0" />
+    <PackageVersion Include="Meilisearch" Version="0.20.0" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions" Version="8.0.8" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
     <!-- Core & Validation -->
@@ -47,7 +67,7 @@
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" Condition="$(TargetFramework) == 'net9.0'" />
     <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.11" Condition="$(TargetFramework) == 'net10.0'" />
-    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
+    <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="8.0.1" Condition="$(TargetFramework) == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="9.0.0" Condition="$(TargetFramework) == 'net9.0'" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Memory" Version="10.0.11" Condition="$(TargetFramework) == 'net10.0'" />
     <PackageVersion Include="Microsoft.Extensions.Caching.StackExchangeRedis" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
@@ -78,19 +98,18 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="8.0.4" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
     <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="9.0.2" Condition="$(TargetFramework) == 'net9.0'" />
-    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.11" Condition="$(TargetFramework) == 'net10.0'" />
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="10.0.16" Condition="$(TargetFramework) == 'net10.0'" />
     <PackageVersion Include="FluentValidation" Version="11.11.0" />
-    <PackageVersion Include="MediatR" Version="14.2.0" />
     <!-- EventBus & Messaging -->
-    <PackageVersion Include="MassTransit" Version="8.3.1" Condition="$(TargetFramework) == 'net8.0'" />
-    <PackageVersion Include="MassTransit" Version="9.2.1" Condition="$(TargetFramework) != 'net8.0'" />
-    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.3.1" Condition="$(TargetFramework) == 'net8.0'" />
-    <PackageVersion Include="MassTransit.RabbitMQ" Version="9.2.1" Condition="$(TargetFramework) != 'net8.0'" />
+    <PackageVersion Include="MassTransit" Version="8.4.1" Condition="$(TargetFramework) != 'net10.0'" />
+    <PackageVersion Include="MassTransit" Version="8.5.12" Condition="$(TargetFramework) == 'net10.0'" />
+    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.4.1" Condition="$(TargetFramework) != 'net10.0'" />
+    <PackageVersion Include="MassTransit.RabbitMQ" Version="8.5.12" Condition="$(TargetFramework) == 'net10.0'" />
     <PackageVersion Include="RabbitMQ.Client" Version="7.2.2" />
     <PackageVersion Include="Confluent.Kafka" Version="2.15.0" />
     <PackageVersion Include="Azure.Messaging.ServiceBus" Version="7.20.2" />
-    <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="8.3.1" Condition="$(TargetFramework) == 'net8.0'" />
-    <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="9.2.1" Condition="$(TargetFramework) != 'net8.0'" />
+    <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="8.4.1" Condition="$(TargetFramework) != 'net10.0'" />
+    <PackageVersion Include="MassTransit.EntityFrameworkCore" Version="8.5.12" Condition="$(TargetFramework) == 'net10.0'" />
     <!-- AI (Microsoft.Extensions.AI) -->
     <!-- Updated Microsoft.Extensions.AI.OpenAI to 10.10.1 which requires OpenAI >= 2.14.0, resolving NU1608 -->
     <PackageVersion Include="Microsoft.Extensions.AI" Version="9.0.0" Condition="$(TargetFramework) == 'net8.0' or $(TargetFramework) == 'net9.0'" />
@@ -123,11 +142,8 @@
     <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.18.0" />
     <!-- Search -->
     <PackageVersion Include="Elastic.Clients.Elasticsearch" Version="9.5.2" />
-    <PackageVersion Include="Meilisearch" Version="0.15.3" />
     <PackageVersion Include="NRedisStack" Version="1.7.4" />
     <!-- Scheduling -->
-    <PackageVersion Include="Hangfire.Core" Version="1.8.14" />
-    <PackageVersion Include="Hangfire.AspNetCore" Version="1.8.14" />
     <PackageVersion Include="Hangfire.MemoryStorage" Version="1.8.1.2" />
     <!-- Testing -->
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.9.0" />
@@ -136,9 +152,8 @@
     <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.1" />
     <PackageVersion Include="Moq" Version="4.20.72" />
-    <PackageVersion Include="FluentAssertions" Version="8.10.0" />
+    <PackageVersion Include="FluentAssertions" Version="7.2.2" />
     <PackageVersion Include="Microsoft.Extensions.AI.Anthropic" Version="1.0.0-preview.1" />
-    <PackageVersion Include="Microsoft.SemanticKernel" Version="1.80.1" />
     <PackageVersion Include="OllamaSharp" Version="5.4.30" />
   </ItemGroup>
 </Project>

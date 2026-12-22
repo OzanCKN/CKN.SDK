@@ -16,4 +16,10 @@
     <PackageReference Include="Twilio" />
   </ItemGroup>
 
+  <ItemGroup Label="Security pins">
+    <!-- Patched versions of vulnerable transitive packages (governance/docs/architecture/dependency-audit.md). -->
+    <PackageReference Include="Microsoft.Bcl.Memory" Condition="'$(TargetFramework)' == 'net8.0'" />
+    <PackageReference Include="System.Security.Cryptography.Pkcs" />
+  </ItemGroup>
+
 </Project>
