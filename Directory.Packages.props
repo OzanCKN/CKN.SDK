@@ -59,7 +59,9 @@
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="9.0.0" Condition="$(TargetFramework) == 'net9.0'" />
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="10.0.11" Condition="$(TargetFramework) == 'net10.0'" />
-    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <!-- The oldest compiler that must load CKN.Sdk.SourceGenerators: 4.8.0 ships in the .NET 8 SDK (8.0.100). An
+         analyzer built against a newer version is skipped with warning CS9057, so do not raise this casually. -->
+    <PackageVersion Include="Microsoft.CodeAnalysis.CSharp" Version="4.8.0" />
     <PackageVersion Include="Microsoft.CodeAnalysis.Analyzers" Version="5.9.0" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="8.0.0" Condition="$(TargetFramework) == 'net8.0'" />
     <PackageVersion Include="Microsoft.Extensions.Caching.Abstractions" Version="9.0.0" Condition="$(TargetFramework) == 'net9.0'" />

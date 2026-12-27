@@ -2,11 +2,26 @@
 
   <PropertyGroup>
     <TargetFrameworks>netstandard2.0</TargetFrameworks>
-    <TargetFramework>netstandard2.0</TargetFramework>
     <EnforceExtendedAnalyzerRules>true</EnforceExtendedAnalyzerRules>
     <LangVersion>12</LangVersion>
     <Nullable>enable</Nullable>
+    <Description>Roslyn source generator that registers CQRS handlers at compile time (AddCknGeneratedHandlers) for the CKN ecosystem.</Description>
+
+    <!-- The compiler loads a generator only from analyzers/dotnet/cs; in lib/ the package would do nothing. -->
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <DevelopmentDependency>true</DevelopmentDependency>
+    <SuppressDependenciesWhenPacking>true</SuppressDependenciesWhenPacking>
+    <!-- The symbol package only accepts assemblies in lib/, so the symbols are embedded instead. -->
+    <DebugType>embedded</DebugType>
+    <IncludeSymbols>false</IncludeSymbols>
+    <TargetsForTfmSpecificContentInPackage>$(TargetsForTfmSpecificContentInPackage);CknPackGenerator</TargetsForTfmSpecificContentInPackage>
   </PropertyGroup>
+
+  <Target Name="CknPackGenerator">
+    <ItemGroup>
+      <TfmSpecificPackageFile Include="$(TargetPath)" PackagePath="analyzers/dotnet/cs" />
+    </ItemGroup>
+  </Target>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp" PrivateAssets="all" />
