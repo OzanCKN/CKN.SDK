@@ -119,14 +119,13 @@ Uygulamaların altyapısal gereksinimlerini karşılayan, tak-çalıştır mimar
   - `CKN.Sdk.Scheduling.Coravel` (Coravel) ile arka plan iş yönetimi.
 - **Resilience (Dayanıklılık):** `HttpClientBuilderExtensions` üzerinden Polly v8 entegrasyonu (Retry, Circuit Breaker, Timeout, Rate Limiter) ve `AddGracefulDegradation` ile Fallback (Zarif Düşüş) mekanizması eklendi.
 - **Core Performans (Performans):** Allocation-free data manipülasyonu için `MemoryExtensions` (`Span<T>`, `Memory<T>`) kullanıma alındı.
-- **Security (Güvenlik):** JWT Token yönetimi, Lisans Doğrulama ve Feature Flag bazlı Authentication altyapısı.
+- **Security (Güvenlik):** JWT Token yönetimi, Lisans Doğrulama ve Feature Flag bazlı Authentication altyapısı. Yerel JWT ayarları (`JwtSettings`) hem üretimde hem doğrulamada `LocalJwtSettings` üzerinden okunur; gömülü anahtar yoktur.
 - **Observability (İzlenebilirlik):** `AddCKNTelemetry()` ile OpenTelemetry (Tracing & Metrics) ve `AddCknElasticLogging()` ile Serilog Elasticsearch PII Masking loglama entegrasyonları.
 - **CQRS:** `LoggingBehavior`, `ValidationBehavior` ve `IdempotentBehavior` ile MediatR pipeline'ı destekler.
 - **Kullanım:** SDK'yı kullanan ana Host (API) projesinde zorunlu olarak dahil edilir.
 
 ### 6. `CKN.Sdk.SourceGenerators`
-(Geliştirme Aşamasında)
-AOT (Ahead of Time) derleme uyumluluğu sağlamak için C# kod üreten (Roslyn tabanlı) Roslyn Analyzer projesidir. Dependency Injection (DI) kodlarını derleme zamanında yazarak Reflection kullanımını engeller.
+CQRS handler'larının DI kayıtlarını derleme zamanında yazan (`AddCknGeneratedHandlers()`) Roslyn source generator'ıdır; açılışta reflection taraması gerektirmez. Paket DLL'i `analyzers/dotnet/cs` altındadır (denetim: `build/Test-Packages.ps1`).
 
 ### 21. `CKN.Sdk.Network`
 HTTP istemci altyapısı için provider-agnostic soyutlama katmanı. `ICknHttpClient`, `CknHttpClientOptions`, auth stratejileri ve resilience options tanımlar.

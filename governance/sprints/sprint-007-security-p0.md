@@ -38,6 +38,12 @@ CKN Strategy oyun projesinin SDK denetimi (oyun deposu: `docs/sdk/known-p0-issue
 - [x] **Task 013:** Webhook kimlik doğrulaması (`tasks/task-013-webhook-authentication.md`)
 - [x] **Task 014:** Exception detay sızıntısı (`tasks/task-014-exception-detail-leak.md`)
 - [x] **Task 015:** JWT yedek anahtarı (`tasks/task-015-jwt-fallback-key.md`)
+- [x] **Task 023:** Kalan JWT yedek anahtarı, Keycloak HTTPS, varsayılan yetki politikası (`tasks/task-023-jwt-generator-and-keycloak.md`)
+- [x] **Task 024:** SourceGenerators paketi (`tasks/task-024-source-generator-package.md`)
+- [x] **Task 025:** Service Bus yayınlama (`tasks/task-025-service-bus-publishing.md`)
+- [x] **Task 026:** Yayın öncesi paket denetimi (`tasks/task-026-package-verification.md`)
+
+> 016–022 numaraları Sprint 8 dalında (`feat/sprint-8-game-libraries`) kullanıldığı için atlandı.
 
 ## 👤 Sahip Adımları (agent yapamaz)
 

@@ -20,6 +20,10 @@ Bu dizin, projede yapılması hedeflenen ve sprintlere dahil edilmiş somut yaz�
 - [📄 task-013-webhook-authentication.md](./task-013-webhook-authentication.md) - Webhook imza doğrulaması (Sprint 7)
 - [📄 task-014-exception-detail-leak.md](./task-014-exception-detail-leak.md) - Exception detay sızıntısı (Sprint 7)
 - [📄 task-015-jwt-fallback-key.md](./task-015-jwt-fallback-key.md) - Gömülü JWT yedek anahtarı (Sprint 7)
+- [📄 task-023-jwt-generator-and-keycloak.md](./task-023-jwt-generator-and-keycloak.md) - Kalan JWT yedek anahtarı, Keycloak HTTPS, varsayılan yetki politikası (Sprint 7)
+- [📄 task-024-source-generator-package.md](./task-024-source-generator-package.md) - SourceGenerators paketini çalışır hale getirme (Sprint 7)
+- [📄 task-025-service-bus-publishing.md](./task-025-service-bus-publishing.md) - Azure Service Bus yayınlama (Sprint 7)
+- [📄 task-026-package-verification.md](./task-026-package-verification.md) - Yayın öncesi paket denetimi (Sprint 7)
 
 *(Diğer tüm aktif/tamamlanmış görev belgeleri bu klasörde toplanır)*
 

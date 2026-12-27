@@ -112,3 +112,23 @@ Bu belge, proje yaşam döngüsü boyunca alınan kritik mimari ve altyapı kara
 - **Durum:** `SecretKey` yoksa koda gömülü bir yedek anahtar ve varsayılan issuer/audience kullanılıyordu; bu anahtar kaynak kodda herkese açıktı ve token sahteciliğine izin veriyordu.
 - **Karar:** Yedek anahtar ve varsayılanlar kaldırıldı. Yerel JWT etkinken `SecretKey` (en az 32 bayt), `Issuer` ve `Audience` zorunlu; eksikse uygulama başlarken `InvalidOperationException` fırlatılır.
 - **Sonuçlar:** Yanlış yapılandırma üretime ulaşmadan yakalanır. Bu ayarlara güvenen tüketiciler değerleri secret store veya ortam değişkeninden vermelidir.
+
+### 2026-12-27 - Yerel JWT Ayarlarının Tek Okuma Noktası ve Güvenli Keycloak Varsayılanı (Sprint 7, task 023)
+- **Durum:** Yedek anahtar doğrulama kodundan kaldırılmıştı ama `JwtTokenGenerator` içinde duruyordu. Keycloak imza anahtarları varsayılan olarak HTTP üzerinden alınabiliyordu. Varsayılan yetki politikası kayıtlı olmayan şemaları da istediği için tek şema açıkken `[Authorize]` uç noktaları çalışmıyordu.
+- **Karar:** Üretim ve doğrulama `LocalJwtSettings.Read` üzerinden okur. Eski anahtar, SHA-256 özeti ile tanınıp yapılandırmada verilse bile reddedilir. `RequireHttpsMetadata` varsayılanı `true`. Politika yalnızca kayıtlı şemaları içerir.
+- **Sonuçlar:** Eski anahtarla imzalanmış hiçbir token üretilemez ve kabul edilmez. HTTP üzerinden Keycloak kullanan yerel ortamlar `Keycloak:RequireHttpsMetadata=false` yazmalıdır.
+
+### 2026-12-27 - Source Generator'ın Roslyn Sürümü ve Paket Yerleşimi (Sprint 7, task 024)
+- **Durum:** Üreteç `lib/` altında paketleniyor ve derleyici tarafından hiç yüklenmiyordu; Roslyn 5.9.0'a karşı derlendiği için eski SDK'larda da atlanacaktı.
+- **Karar:** DLL `analyzers/dotnet/cs` altına konur ve .NET 8 SDK'nın ilk derleyicisi olan Roslyn 4.8.0'a karşı derlenir. Adlandırılamayan handler'lar atlanır.
+- **Sonuçlar:** Paket .NET SDK 8.0.100 ve üstünde çalışır. Roslyn sürümünü yükseltmek desteklenen en eski SDK'yı da yükseltir.
+
+### 2026-12-27 - Service Bus Sağlayıcısı Yalnızca Yayınlar (Sprint 7, task 025)
+- **Durum:** `PublishAsync` uygulanmamıştı, `Subscribe` ise işleyiciyi sessizce yok sayıyordu.
+- **Karar:** Yayınlama uygulandı (hedef: `EntityName` ya da olay tipi adı). Alım uygulanana kadar `Subscribe`/`Unsubscribe` `NotSupportedException` fırlatır.
+- **Sonuçlar:** Eksik özellik ilk çağrıda görünür. Alım gerektiren projeler kayıtlı `ServiceBusClient` ile `ServiceBusProcessor` kullanır.
+
+### 2026-12-27 - Yayın Öncesi Paket Denetimi (Sprint 7, task 026)
+- **Durum:** NuGet.org'a gömülü anahtar, `0.0.0` sürümü ve çalışmayan üreteç içeren paketler çıktı; yayınlanan sürüm değiştirilemez.
+- **Karar:** `build/Test-Packages.ps1` CI'da ve push'tan önce yayın iş akışında paketlerin içine bakar; yayında sürüm etiketle aynı olmalıdır.
+- **Sonuçlar:** Bu üç hata yayını durdurur.
