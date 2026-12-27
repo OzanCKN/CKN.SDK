@@ -62,7 +62,27 @@ public IActionResult Update([FromBody] UpdateRequest req)
 */
 ```
 
-### Senaryo 2: Standart Swagger Yapılandırması ve JWT Entegrasyonu
+### Senaryo 2: Yerel JWT ve Keycloak ile Kimlik Doğrulama
+
+`AddCKNAuthentication`, `FeatureManagement` altındaki `LocalAuth` ve `KeycloakAuth` bayraklarına göre şemaları kaydeder. `[Authorize]` yalnızca açık olan şemaları kabul eder.
+
+```json
+{
+  "FeatureManagement": { "LocalAuth": true, "KeycloakAuth": false },
+  "JwtSettings": { "Issuer": "my-api", "Audience": "my-clients" },
+  "Keycloak": { "Authority": "https://id.example.com/realms/ckn", "Audience": "my-api" }
+}
+```
+
+```csharp
+builder.Services.AddFeatureManagement();
+builder.Services.AddCKNAuthentication(builder.Configuration);
+```
+
+- **Anahtar:** `JwtSettings:SecretKey` depoya yazılmaz; `dotnet user-secrets`, `JwtSettings__SecretKey` ortam değişkeni veya Key Vault'tan gelir. En az 32 bayt olmalıdır. Gömülü anahtar yoktur: değer eksikse uygulama başlamaz.
+- **Keycloak:** `Authority` `https` olmalıdır. Yerel geliştirmede `Keycloak:RequireHttpsMetadata=false` yazılabilir.
+
+### Senaryo 3: Standart Swagger Yapılandırması ve JWT Entegrasyonu
 
 Swagger arayüzüne otomatik olarak "Authorize" (Kilit) butonunun eklenmesi ve Bearer Token ayarlarının yapılması.
 

@@ -1,6 +1,5 @@
 using System;
-using System.Text;
-using CKN.Sdk.Infrastructure.Identity;
+using System.Collections.Generic;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -14,6 +13,8 @@ namespace CKN.Sdk.Infrastructure.Security;
 /// </summary>
 public static class AuthenticationConfigurationExtensions
 {
+    private const string KeycloakScheme = "Keycloak";
+
     /// <summary>The minimum length of the HMAC-SHA256 signing key in bytes (256 bits, RFC 7518 §3.2).</summary>
     public const int MinimumSecretKeyBytes = 32;
 
@@ -25,8 +26,10 @@ public static class AuthenticationConfigurationExtensions
     /// <returns>The same service collection.</returns>
     /// <exception cref="InvalidOperationException">
     /// Local authentication is enabled but <c>JwtSettings:SecretKey</c>, <c>JwtSettings:Issuer</c> or
-    /// <c>JwtSettings:Audience</c> is missing, or the key is shorter than <see cref="MinimumSecretKeyBytes"/>.
-    /// The application must fail at startup instead of falling back to a built-in key (SEC-02).
+    /// <c>JwtSettings:Audience</c> is missing, or the key is shorter than <see cref="MinimumSecretKeyBytes"/> or
+    /// revoked; or Keycloak is enabled with an authority that is not https while
+    /// <c>Keycloak:RequireHttpsMetadata</c> is not <c>false</c>. The application must fail at startup instead of
+    /// falling back to a built-in key or fetching signing keys over plain HTTP (SEC-02).
     /// </exception>
     public static IServiceCollection AddCKNAuthentication(this IServiceCollection services, IConfiguration configuration)
     {
@@ -44,9 +47,13 @@ public static class AuthenticationConfigurationExtensions
             options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
         });
 
+        // Only registered schemes may enter the default policy: an unknown scheme makes every [Authorize] request fail.
+        var schemes = new List<string>(capacity: 2);
+
         if (featureManager.IsEnabledAsync("LocalAuth").GetAwaiter().GetResult())
         {
-            var settings = ReadLocalJwtSettings(configuration.GetSection("JwtSettings"));
+            var settings = LocalJwtSettings.Read(configuration);
+            schemes.Add(JwtBearerDefaults.AuthenticationScheme);
 
             authBuilder.AddJwtBearer(JwtBearerDefaults.AuthenticationScheme, options =>
             {
@@ -58,7 +65,7 @@ public static class AuthenticationConfigurationExtensions
                     ValidateIssuerSigningKey = true,
                     ValidIssuer = settings.Issuer,
                     ValidAudience = settings.Audience,
-                    IssuerSigningKey = new SymmetricSecurityKey(settings.Key)
+                    IssuerSigningKey = settings.SigningKey
                 };
             });
         }
@@ -68,17 +75,27 @@ public static class AuthenticationConfigurationExtensions
         if (featureManager.IsEnabledAsync("KeycloakAuth").GetAwaiter().GetResult())
         {
             var keycloakSettings = configuration.GetSection("Keycloak");
-            var requireHttps = keycloakSettings.GetValue<bool>("RequireHttpsMetadata", false);
+            var authority = keycloakSettings["Authority"];
 
-            authBuilder.AddJwtBearer("Keycloak", options =>
+            // The signing keys come from this address, so plain HTTP lets anyone on the path replace them.
+            var requireHttps = keycloakSettings.GetValue("RequireHttpsMetadata", true);
+            if (requireHttps && !string.IsNullOrEmpty(authority) && !authority.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             {
-                options.Authority = keycloakSettings["Authority"];
+                throw new InvalidOperationException(
+                    "Keycloak:Authority must use https. Set Keycloak:RequireHttpsMetadata to false only for local development.");
+            }
+
+            schemes.Add(KeycloakScheme);
+
+            authBuilder.AddJwtBearer(KeycloakScheme, options =>
+            {
+                options.Authority = authority;
                 options.Audience = keycloakSettings["Audience"];
                 options.RequireHttpsMetadata = requireHttps;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
                     ValidateIssuer = true,
-                    ValidIssuer = keycloakSettings["Authority"],
+                    ValidIssuer = authority,
                     ValidateAudience = true,
                     ValidAudience = keycloakSettings["Audience"],
                     ValidateLifetime = true
@@ -88,40 +105,12 @@ public static class AuthenticationConfigurationExtensions
 
         services.AddAuthorization(options =>
         {
-            var defaultPolicyBuilder = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder(
-                JwtBearerDefaults.AuthenticationScheme,
-                "Keycloak");
+            var defaultPolicyBuilder = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder([.. schemes]);
 
             defaultPolicyBuilder = defaultPolicyBuilder.RequireAuthenticatedUser();
             options.DefaultPolicy = defaultPolicyBuilder.Build();
         });
 
         return services;
-    }
-
-    private static (byte[] Key, string Issuer, string Audience) ReadLocalJwtSettings(IConfigurationSection jwtSettings)
-    {
-        var secretKey = jwtSettings["SecretKey"];
-        if (string.IsNullOrWhiteSpace(secretKey))
-        {
-            throw new InvalidOperationException(
-                "LocalAuth is enabled but JwtSettings:SecretKey is not configured. Provide it through a secret store or environment variable; no built-in key exists.");
-        }
-
-        var keyBytes = Encoding.UTF8.GetBytes(secretKey);
-        if (keyBytes.Length < MinimumSecretKeyBytes)
-        {
-            throw new InvalidOperationException(
-                $"JwtSettings:SecretKey must be at least {MinimumSecretKeyBytes} bytes long for HMAC-SHA256.");
-        }
-
-        var issuer = jwtSettings["Issuer"];
-        var audience = jwtSettings["Audience"];
-        if (string.IsNullOrWhiteSpace(issuer) || string.IsNullOrWhiteSpace(audience))
-        {
-            throw new InvalidOperationException("LocalAuth is enabled but JwtSettings:Issuer or JwtSettings:Audience is not configured.");
-        }
-
-        return (keyBytes, issuer, audience);
     }
 }
