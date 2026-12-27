@@ -23,6 +23,8 @@ Strong naming .NET (Core) üzerinde bir güvenlik sınırı değildir; çalışm
 
 ## 🔁 Rotasyon Prosedürü (sahip adımları)
 
+> **Windows'ta kısa yol:** `build/Copy-StrongNameKey.ps1` dosyasına sağ tıklayıp *Run with PowerShell* seçin. 1. adımı yapar (anahtar varsa onu kullanır), secret metnini yalnızca panoya kopyalar ve tarihli sonuç dosyasını Notepad'de açar. Ardından metni GitHub'da `CKN_SNK_BASE64` secret'ına yapıştırıp 3. adımdan devam edin.
+
 1. Anahtarı depo dışında üret:
    ```powershell
    ./build/New-StrongNameKey.ps1            # varsayılan: ~/ckn-sdk-strong-name.snk, 2048 bit
