@@ -19,7 +19,7 @@ public interface IWebhookReplayCache
     /// Records a signature that passed verification.
     /// </summary>
     /// <param name="signature">The verified signature, used as the cache key.</param>
-    /// <param name="expiresAt">When the entry may be forgotten: the request timestamp plus the tolerance.</param>
+    /// <param name="expiresAt">When the entry may be forgotten: the request timestamp plus the tolerance and one second for clock rounding.</param>
     /// <param name="cancellationToken">A cancellation token.</param>
     /// <returns>
     /// <see langword="true"/> when the signature is new; <see langword="false"/> when it was already recorded and has

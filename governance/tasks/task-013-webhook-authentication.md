@@ -22,3 +22,4 @@
 
 ## 4. İzcilik Kuralı (Scout Rule) Notları
 - `WebhookIntegrationEvent` XML dokümantasyonu eklendi.
+- 2026-12-27: Tekrar önbelleği kaydı, zaman damgası penceresinin son saniyesinde siliniyordu; yakalanan istek o saniyede bir kez daha kabul ediliyordu. Kayıt artık o saniye bitene kadar tutulur (`VerifyAsync_WithReplayInLastSecondOfWindow_ReturnsReplayed`).

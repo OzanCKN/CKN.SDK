@@ -60,7 +60,9 @@ public sealed class WebhookSignatureVerifier
             return result;
         }
 
-        var expiresAt = DateTimeOffset.FromUnixTimeSeconds(timestamp) + options.TimestampTolerance;
+        // The clock is compared in whole seconds, so the request stays acceptable for the whole tolerance second. The
+        // entry must outlive that second, or the same request could be replayed during it.
+        var expiresAt = DateTimeOffset.FromUnixTimeSeconds(timestamp) + options.TimestampTolerance + TimeSpan.FromSeconds(1);
         var isNew = await _replayCache.TryRegisterAsync(replayKey, expiresAt, cancellationToken).ConfigureAwait(false);
         return isNew ? WebhookVerificationResult.Valid : WebhookVerificationResult.Replayed;
     }

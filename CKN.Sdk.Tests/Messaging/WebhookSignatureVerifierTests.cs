@@ -152,6 +152,22 @@ public class WebhookSignatureVerifierTests
         replay.Should().Be(WebhookVerificationResult.Replayed);
     }
 
+    [Theory]
+    [InlineData(0)]
+    [InlineData(500)]
+    [InlineData(999)]
+    public async Task VerifyAsync_WithReplayInLastSecondOfWindow_ReturnsReplayed(int milliseconds)
+    {
+        // Timestamps have whole-second precision, so a request stays acceptable until the tolerance second has fully passed.
+        var signature = Sign(WebhookTestSupport.Secret, Now, Body);
+        await _verifier.VerifyAsync(Body, signature, Timestamp(Now), _options);
+        _time.Advance(_options.TimestampTolerance + TimeSpan.FromMilliseconds(milliseconds));
+
+        var replay = await _verifier.VerifyAsync(Body, signature, Timestamp(Now), _options);
+
+        replay.Should().Be(WebhookVerificationResult.Replayed);
+    }
+
     [Fact]
     public async Task VerifyAsync_WithReplayAfterWindow_IsStillRejected()
     {
