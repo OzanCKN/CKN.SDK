@@ -30,7 +30,7 @@ Strong naming .NET (Core) üzerinde bir güvenlik sınırı değildir; çalışm
    Betik git çalışma ağacı içine yazmayı ve var olan dosyanın üzerine yazmayı reddeder.
 2. Secret'ı ayarla (GitHub arayüzü veya CLI):
    ```powershell
-   gh secret set CKN_SNK_BASE64 --repo OzanCKN/CKN.SDK < "$HOME/ckn-sdk-strong-name.snk.base64.txt"
+   gh secret set CKN_SNK_BASE64 --repo OzanCKN/CKN.SDK --body (Get-Content -Raw "$HOME/ckn-sdk-strong-name.snk.base64.txt")
    ```
 3. Anahtarın çevrimdışı yedeğini al (parola yöneticisi veya çevrimdışı ortam), ardından `.base64.txt` dosyasını sil.
 4. Doğrula: GitHub Actions → "Publish NuGet Packages" → *Run workflow* (elle çalıştırma kuru çalıştırmadır; paketler artifact olarak yüklenir, hiçbir yere push edilmez).

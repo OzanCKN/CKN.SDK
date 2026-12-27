@@ -18,7 +18,7 @@
 
 .EXAMPLE
     ./build/New-StrongNameKey.ps1
-    gh secret set CKN_SNK_BASE64 --repo OzanCKN/CKN.SDK < "$HOME/ckn-sdk-strong-name.snk.base64.txt"
+    gh secret set CKN_SNK_BASE64 --repo OzanCKN/CKN.SDK --body (Get-Content -Raw "$HOME/ckn-sdk-strong-name.snk.base64.txt")
 #>
 [CmdletBinding()]
 param(
