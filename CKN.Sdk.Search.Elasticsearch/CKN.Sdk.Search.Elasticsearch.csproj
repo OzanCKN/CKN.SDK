@@ -16,4 +16,9 @@
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" />
   </ItemGroup>
 
+  <ItemGroup Label="Security pins">
+    <!-- Patched versions of vulnerable transitive packages (governance/docs/architecture/dependency-audit.md). -->
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
 </Project>

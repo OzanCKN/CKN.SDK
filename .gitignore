@@ -248,9 +248,10 @@ ClientBin/
 *.publishsettings
 orleans.codegen.cs
 
-# Including strong name files can present a security risk
+# Strong-name key pairs are secrets: release builds restore them from the CKN_SNK_BASE64 secret (Sprint 7, task 010).
 # (https://github.com/github/gitignore/pull/2483#issue-259490424)
-#*.snk
+*.snk
+*.snk.base64.txt
 
 # Since there are multiple workflows, uncomment next line to ignore bower_components
 # (https://github.com/github/gitignore/pull/1529#issuecomment-104372622)

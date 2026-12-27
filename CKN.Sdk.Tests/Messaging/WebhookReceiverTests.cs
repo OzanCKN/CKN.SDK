@@ -1,70 +1,119 @@
-using System;
-using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
 using CKN.Sdk.Core.Events;
 using CKN.Sdk.Messaging.Webhooks;
-using Microsoft.Extensions.Logging.Abstractions;
+using FluentAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
-using Xunit;
+using static CKN.Sdk.Tests.Messaging.WebhookTestSupport;
 
 namespace CKN.Sdk.Tests.Messaging;
 
 public class WebhookReceiverTests
 {
-    private readonly Mock<IEventBus> _mockEventBus;
-    private readonly WebhookReceiver _receiver;
+    private const string Sender = "partner";
+    private const string Payload = "{\"data\":\"test\"}";
+    private const string EventName = "test.webhook";
+    private static readonly byte[] PayloadBytes = Encoding.UTF8.GetBytes(Payload);
+
+    private readonly Mock<IEventBus> _eventBus = new();
+    private readonly ManualTimeProvider _time = new(Now);
+    private readonly IWebhookReceiver _receiver;
 
     public WebhookReceiverTests()
     {
-        _mockEventBus = new Mock<IEventBus>();
-        _receiver = new WebhookReceiver(_mockEventBus.Object, NullLogger<WebhookReceiver>.Instance);
-    }
-
-    [Fact]
-    public async Task ReceiveAsync_WithValidSignature_ShouldPublishEventAndReturnTrue()
-    {
-        // Arrange
-        var payload = "{\"data\":\"test\"}";
-        var secret = "my-super-secret-key";
-        var eventName = "test.webhook";
-
-        var signature = GenerateHmacSha256Signature(payload, secret);
-
-        _mockEventBus
-            .Setup(eb => eb.PublishAsync(It.IsAny<WebhookIntegrationEvent>(), default))
+        _eventBus
+            .Setup(b => b.PublishAsync(It.IsAny<WebhookIntegrationEvent>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
 
-        // Act
-        var result = await _receiver.ReceiveAsync(payload, signature, secret, eventName);
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddSingleton<TimeProvider>(_time);
+        services.AddSingleton(_eventBus.Object);
+        services.AddCknWebhookSignatures(Sender, options =>
+        {
+            options.Secret = Secret;
+            options.MaxBodyBytes = 1024;
+        });
 
-        // Assert
-        Assert.True(result);
-        _mockEventBus.Verify(eb => eb.PublishAsync(It.Is<WebhookIntegrationEvent>(e => e.Payload == payload && e.ProviderEventName == eventName), default), Times.Once);
+        _receiver = services.BuildServiceProvider().GetRequiredService<IWebhookReceiver>();
     }
 
     [Fact]
-    public async Task ReceiveAsync_WithInvalidSignature_ShouldNotPublishEventAndReturnFalse()
+    public async Task ReceiveAsync_WithValidSignature_PublishesEventAndReturnsTrue()
     {
-        // Arrange
-        var payload = "{\"data\":\"test\"}";
-        var secret = "my-super-secret-key";
-        var eventName = "test.webhook";
-        
-        var invalidSignature = "invalid-signature-here";
+        var result = await _receiver.ReceiveAsync(Payload, Sign(Secret, Now, PayloadBytes), Timestamp(Now), Sender, EventName);
 
-        // Act
-        var result = await _receiver.ReceiveAsync(payload, invalidSignature, secret, eventName);
-
-        // Assert
-        Assert.False(result);
-        _mockEventBus.Verify(eb => eb.PublishAsync(It.IsAny<WebhookIntegrationEvent>(), default), Times.Never);
+        result.Should().BeTrue();
+        _eventBus.Verify(
+            b => b.PublishAsync(It.Is<WebhookIntegrationEvent>(e => e.Payload == Payload && e.ProviderEventName == EventName), It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
-    private string GenerateHmacSha256Signature(string payload, string secret)
+    [Fact]
+    public async Task ReceiveAsync_WithInvalidSignature_ReturnsFalseAndDoesNotPublish()
     {
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-        var hashBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-        return BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
+        var result = await _receiver.ReceiveAsync(Payload, "invalid-signature-here", Timestamp(Now), Sender, EventName);
+
+        result.Should().BeFalse();
+        VerifyNothingPublished();
     }
+
+    [Fact]
+    public async Task ReceiveAsync_WithoutTimestamp_ReturnsFalse()
+    {
+        var result = await _receiver.ReceiveAsync(Payload, Sign(Secret, Now, PayloadBytes), timestamp: null, Sender, EventName);
+
+        result.Should().BeFalse();
+        VerifyNothingPublished();
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WithExpiredRequest_ReturnsFalse()
+    {
+        var signedAt = Now.AddMinutes(-10);
+
+        var result = await _receiver.ReceiveAsync(Payload, Sign(Secret, signedAt, PayloadBytes), Timestamp(signedAt), Sender, EventName);
+
+        result.Should().BeFalse();
+        VerifyNothingPublished();
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WithReplayedRequest_ReturnsFalseTheSecondTime()
+    {
+        var signature = Sign(Secret, Now, PayloadBytes);
+
+        var first = await _receiver.ReceiveAsync(Payload, signature, Timestamp(Now), Sender, EventName);
+        var replay = await _receiver.ReceiveAsync(Payload, signature, Timestamp(Now), Sender, EventName);
+
+        first.Should().BeTrue();
+        replay.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WithOversizedPayload_ReturnsFalse()
+    {
+        var payload = new string('a', 2048);
+        var bytes = Encoding.UTF8.GetBytes(payload);
+
+        var result = await _receiver.ReceiveAsync(payload, Sign(Secret, Now, bytes), Timestamp(Now), Sender, EventName);
+
+        result.Should().BeFalse();
+        VerifyNothingPublished();
+    }
+
+    [Fact]
+    public async Task ReceiveAsync_WhenPublishFails_ReturnsFalse()
+    {
+        _eventBus
+            .Setup(b => b.PublishAsync(It.IsAny<WebhookIntegrationEvent>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("broker down"));
+
+        var result = await _receiver.ReceiveAsync(Payload, Sign(Secret, Now, PayloadBytes), Timestamp(Now), Sender, EventName);
+
+        result.Should().BeFalse();
+    }
+
+    private void VerifyNothingPublished() =>
+        _eventBus.Verify(b => b.PublishAsync(It.IsAny<WebhookIntegrationEvent>(), It.IsAny<CancellationToken>()), Times.Never);
 }

@@ -25,7 +25,10 @@ app.Run();
 ```
 
 ## 🛠 Neler İçerir? (Engineering Intent)
-- **`GlobalExceptionHandler`**: Uygulama genelinde fırlatılan tüm Exception'ları (özellikle `ValidationException` ve `CustomException`) yakalar ve standart **RFC 7807 ProblemDetails** (HTTP 400, 404, 500 vb.) formatına dönüştürür.
+- **`GlobalExceptionHandler`**: Uygulama genelinde fırlatılan tüm Exception'ları (özellikle `ValidationException` ve `CustomException`) yakalar ve standart **RFC 9457 ProblemDetails** (HTTP 400, 404, 500 vb.) formatına dönüştürür.
+  - `ValidationException` ve `CustomException` mesajları istemciye döner; bunlar bilinçli olarak kullanıcıya gösterilmek için yazılmış mesajlardır.
+  - Beklenmeyen hatalarda **Development dışındaki** ortamlarda yalnızca genel mesaj döner (`"An unexpected error occurred."`). Exception ayrıntısı (mesaj, yığın izi) yalnızca sunucu loguna yazılır; bağlantı dizesi, dosya yolu gibi iç bilgiler istemciye sızmaz.
+  - Her yanıtta `traceId` uzantısı bulunur (`Activity.Current?.Id` veya `HttpContext.TraceIdentifier`). Destek ekibi bu değerle ilgili log kaydına ulaşır.
 - Sistemdeki diğer `Result<T>` veya hata dönüş mekanizmaları ile uyumlu çalışır.
 
 ## 🤖 FAQs for Machines (Yapay Zeka Yardımcısı)

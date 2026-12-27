@@ -18,6 +18,7 @@
     <PackageReference Include="Moq" />
     <PackageReference Include="FluentAssertions" />
     <PackageReference Include="NetArchTest.Rules" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
   </ItemGroup>
 
   <ItemGroup>
@@ -55,6 +56,7 @@
     <ProjectReference Include="..\CKN.Sdk.Network\CKN.Sdk.Network.csproj" />
     <ProjectReference Include="..\CKN.Sdk.Network.Http\CKN.Sdk.Network.Http.csproj" />
     <ProjectReference Include="..\CKN.Sdk.Financial\CKN.Sdk.Financial.csproj" />
+    <ProjectReference Include="..\CKN.Sdk.SourceGenerators\CKN.Sdk.SourceGenerators.csproj" />
   </ItemGroup>
 
 </Project>

@@ -42,4 +42,10 @@
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" />
   </ItemGroup>
 
+  <ItemGroup Label="Security pins">
+    <!-- Patched versions of vulnerable transitive packages (governance/docs/architecture/dependency-audit.md). -->
+    <PackageReference Include="Microsoft.Bcl.Cryptography" />
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
 </Project>

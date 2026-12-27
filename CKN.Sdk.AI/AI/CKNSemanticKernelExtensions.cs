@@ -8,6 +8,17 @@ namespace CKN.Sdk.AI;
 
 public static class CKNSemanticKernelExtensions
 {
+    /// <summary>
+    /// Registers a <see cref="Kernel"/> with the chat and embedding services selected in the configuration (local
+    /// Ollama, Gemini, Azure OpenAI or OpenAI).
+    /// </summary>
+    /// <remarks>
+    /// OpenAI-compatible providers keep registering the obsolete <c>ITextEmbeddingGenerationService</c> (CS0618),
+    /// because applications resolve that type.
+    /// </remarks>
+    /// <param name="services">The service collection.</param>
+    /// <param name="configuration">The application configuration.</param>
+    /// <returns>The same service collection.</returns>
     public static IServiceCollection AddCKNSemanticKernel(this IServiceCollection services, IConfiguration configuration)
     {
         var kernelBuilder = services.AddKernel();
@@ -54,7 +65,7 @@ public static class CKNSemanticKernelExtensions
             var embedModel = configuration["Ollama:EmbeddingModel"] ?? "mxbai-embed-large";
             var apiKey = configuration["Ollama:ApiKey"] ?? "dummy-key";
 
-#pragma warning disable SKEXP0010
+#pragma warning disable SKEXP0010, CS0618
             kernelBuilder.AddOpenAIChatCompletion(
                 modelId: chatModel,
                 apiKey: apiKey,
@@ -65,7 +76,7 @@ public static class CKNSemanticKernelExtensions
                 apiKey: apiKey,
                 httpClient: httpClient
             );
-#pragma warning restore SKEXP0010
+#pragma warning restore SKEXP0010, CS0618
         }
         else
         {
@@ -77,7 +88,7 @@ public static class CKNSemanticKernelExtensions
 
             if (!string.IsNullOrEmpty(endpoint) && endpoint != "https://dummy-endpoint.opckn.azure.com/" && !string.IsNullOrEmpty(apiKey))
             {
-#pragma warning disable SKEXP0010
+#pragma warning disable SKEXP0010, CS0618
                 kernelBuilder.AddAzureOpenAIChatCompletion(
                     deploymentName: chatDeployment,
                     endpoint: endpoint,
@@ -92,7 +103,7 @@ public static class CKNSemanticKernelExtensions
                         apiKey: apiKey
                     );
                 }
-#pragma warning restore SKEXP0010
+#pragma warning restore SKEXP0010, CS0618
             }
             else
             {
@@ -106,7 +117,7 @@ public static class CKNSemanticKernelExtensions
                     ? new HttpClient { BaseAddress = new Uri(oaiEndpoint) }
                     : null;
 
-#pragma warning disable SKEXP0010
+#pragma warning disable SKEXP0010, CS0618
                 kernelBuilder.AddOpenAIChatCompletion(
                     modelId: oaiModel,
                     apiKey: oaiKey,
@@ -118,7 +129,7 @@ public static class CKNSemanticKernelExtensions
                     apiKey: oaiKey,
                     httpClient: oaiClient
                 );
-#pragma warning restore SKEXP0010
+#pragma warning restore SKEXP0010, CS0618
             }
         }
 

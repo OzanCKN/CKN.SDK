@@ -163,8 +163,9 @@ builder.Services.AddCknServiceBus(opt =>
 
 ### Gerçek Hayat Kullanımı: Fatura Onay Süreci
 ```csharp
-public record InvoiceApprovedEvent(string InvoiceNo, decimal TotalAmount) : IIntegrationEvent;
+public sealed record InvoiceApprovedEvent(string InvoiceNo, decimal TotalAmount) : IntegrationEvent;
 
-// Fatura onaylandığında publish et (Otomatik olarak "InvoiceApprovedEvent" isimli kuyruğa/topic'e yazar)
+// EntityName ayarlı değilse "InvoiceApprovedEvent" isimli kuyruğa/topic'e yazar. Bu paket yalnızca yayınlar;
+// alım için CKN.Sdk.Messaging.ServiceBus/README.md içindeki ServiceBusProcessor örneğine bakın.
 await _eventBus.PublishAsync(new InvoiceApprovedEvent("INV-100", 500m));
 ```

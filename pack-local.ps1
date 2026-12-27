@@ -27,6 +27,9 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host "Packing projects to $outputDir..." -ForegroundColor Green
 dotnet pack CKN.SDK.slnx -c Release --no-build -o $outputDir
 
+Write-Host "Checking packages..." -ForegroundColor Green
+.\build\Test-Packages.ps1 -Path $outputDir
+
 Write-Host "======================================" -ForegroundColor Cyan
 Write-Host "Packaging completed successfully!" -ForegroundColor Green
 Write-Host "You can find your .nupkg files in the artifacts/packages folder." -ForegroundColor Yellow

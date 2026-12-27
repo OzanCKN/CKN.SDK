@@ -1,74 +1,80 @@
 using System;
-using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Extensions.Logging;
 using CKN.Sdk.Core.Events;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 
 namespace CKN.Sdk.Messaging.Webhooks;
 
 /// <summary>
-/// A default implementation for receiving webhooks and bridging them to the EventBus.
+/// The default <see cref="IWebhookReceiver"/>: verifies with <see cref="WebhookSignatureVerifier"/> and publishes to <see cref="IEventBus"/>.
 /// </summary>
 public class WebhookReceiver : IWebhookReceiver
 {
     private readonly IEventBus _eventBus;
+    private readonly WebhookSignatureVerifier _verifier;
+    private readonly IOptionsMonitor<WebhookSignatureOptions> _options;
     private readonly ILogger<WebhookReceiver> _logger;
 
-    public WebhookReceiver(IEventBus eventBus, ILogger<WebhookReceiver> logger)
+    /// <summary>
+    /// Initializes a new instance.
+    /// </summary>
+    /// <param name="eventBus">The event bus that receives verified webhooks.</param>
+    /// <param name="verifier">The signature verifier.</param>
+    /// <param name="options">The per-sender settings.</param>
+    /// <param name="logger">The logger.</param>
+    public WebhookReceiver(
+        IEventBus eventBus,
+        WebhookSignatureVerifier verifier,
+        IOptionsMonitor<WebhookSignatureOptions> options,
+        ILogger<WebhookReceiver> logger)
     {
-        _eventBus = eventBus;
-        _logger = logger;
+        _eventBus = eventBus ?? throw new ArgumentNullException(nameof(eventBus));
+        _verifier = verifier ?? throw new ArgumentNullException(nameof(verifier));
+        _options = options ?? throw new ArgumentNullException(nameof(options));
+        _logger = logger ?? throw new ArgumentNullException(nameof(logger));
     }
 
-    public async Task<bool> ReceiveAsync(string payload, string signature, string secret, string eventName)
+    /// <inheritdoc />
+    public async Task<bool> ReceiveAsync(
+        string payload,
+        string? signature,
+        string? timestamp,
+        string optionsName,
+        string eventName,
+        CancellationToken cancellationToken = default)
     {
-        if (string.IsNullOrWhiteSpace(payload) || string.IsNullOrWhiteSpace(signature) || string.IsNullOrWhiteSpace(secret))
+        ArgumentNullException.ThrowIfNull(payload);
+        ArgumentNullException.ThrowIfNull(optionsName);
+        ArgumentException.ThrowIfNullOrEmpty(eventName);
+
+        var options = _options.Get(optionsName);
+        var body = Encoding.UTF8.GetBytes(payload);
+        if (body.Length > options.MaxBodyBytes)
         {
-            _logger.LogWarning("Webhook payload, signature, or secret is missing.");
+            _logger.LogWarning("Webhook {EventName} rejected: the body is larger than {Limit} bytes.", eventName, options.MaxBodyBytes);
             return false;
         }
 
-        // Validate HMAC SHA256 Signature
-        var isValid = ValidateSignature(payload, signature, secret);
-        if (!isValid)
+        var result = await _verifier.VerifyAsync(body, signature, timestamp, options, cancellationToken).ConfigureAwait(false);
+        if (result != WebhookVerificationResult.Valid)
         {
-            _logger.LogWarning("Webhook signature validation failed for event: {EventName}", eventName);
+            _logger.LogWarning("Webhook {EventName} rejected: {Reason}.", eventName, result);
             return false;
         }
 
-        // Bridge to EventBus
-        var integrationEvent = new WebhookIntegrationEvent(payload, eventName);
-        
         try
         {
-            await _eventBus.PublishAsync(integrationEvent);
-            _logger.LogInformation("Webhook successfully bridged to EventBus as {EventName}", eventName);
+            await _eventBus.PublishAsync(new WebhookIntegrationEvent(payload, eventName), cancellationToken).ConfigureAwait(false);
+            _logger.LogInformation("Webhook bridged to the event bus as {EventName}.", eventName);
             return true;
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            _logger.LogError(ex, "Failed to publish webhook to EventBus for event: {EventName}", eventName);
+            _logger.LogError(ex, "Failed to publish webhook {EventName} to the event bus.", eventName);
             return false;
         }
-    }
-
-    private bool ValidateSignature(string payload, string signature, string secret)
-    {
-        // Many webhook providers prefix the signature with algorithm name, e.g., 'sha256=...'
-        var actualSignature = signature;
-        if (signature.StartsWith("sha256=", StringComparison.OrdinalIgnoreCase))
-        {
-            actualSignature = signature.Substring(7);
-        }
-
-        using var hmac = new HMACSHA256(Encoding.UTF8.GetBytes(secret));
-        var hashBytes = hmac.ComputeHash(Encoding.UTF8.GetBytes(payload));
-        var computedSignature = BitConverter.ToString(hashBytes).Replace("-", "").ToLowerInvariant();
-
-        // Use constant time comparison to avoid timing attacks
-        return CryptographicOperations.FixedTimeEquals(
-            Encoding.UTF8.GetBytes(computedSignature),
-            Encoding.UTF8.GetBytes(actualSignature.ToLowerInvariant()));
     }
 }

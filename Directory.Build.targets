@@ -1,4 +1,6 @@
 <Project>
+  <Import Project="$(MSBuildThisFileDirectory)build/StrongNaming.targets" />
+
   <Target Name="RemoveOllamaAnalyzers" BeforeTargets="CoreCompile">
     <ItemGroup>
       <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(FileName)').Contains('OllamaSharp'))" />

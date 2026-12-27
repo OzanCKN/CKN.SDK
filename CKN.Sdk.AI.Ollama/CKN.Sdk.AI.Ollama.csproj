@@ -16,4 +16,9 @@
     <RunAnalyzers>false</RunAnalyzers>
   </PropertyGroup>
 
+  <ItemGroup Label="Security pins">
+    <!-- Patched versions of vulnerable transitive packages (governance/docs/architecture/dependency-audit.md). -->
+    <PackageReference Include="System.Text.Json" />
+  </ItemGroup>
+
 </Project>

@@ -1,31 +1,59 @@
 name: Publish NuGet Packages
 
+# Release process: governance/docs/architecture/nuget-publishing.md.
+# A pushed tag vX.Y.Z[-prerelease] on main publishes that exact version (MinVer reads the tag).
+# A manual run builds, tests and packs signed packages as a dry run; it never pushes.
+
 on:
   push:
     tags:
-      - 'v*.*.*' # Trigger only on version tags like v1.0.0, v2.1.3-preview
-  workflow_dispatch: # Allow manual trigger for debugging
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     permissions:
-      id-token: write
+      id-token: write   # NuGet.org trusted publishing (OIDC)
       contents: read
-      packages: write
-    
+      packages: write   # GitHub Packages
+
+    env:
+      DOTNET_NOLOGO: true
+      DOTNET_CLI_TELEMETRY_OPTOUT: true
+
     steps:
     - name: Checkout repository
       uses: actions/checkout@v4
       with:
-        fetch-depth: 0
+        fetch-depth: 0   # MinVer needs the tags and history
 
     - name: Setup .NET
       uses: actions/setup-dotnet@v4
       with:
-        dotnet-version: '10.0.x'
+        dotnet-version: |
+          8.0.x
+          9.0.x
+          10.0.x
 
-    - name: Restore dependencies
+    - name: Restore strong-name key
+      env:
+        CKN_SNK_BASE64: ${{ secrets.CKN_SNK_BASE64 }}
+      run: |
+        if [ -z "$CKN_SNK_BASE64" ]; then
+          echo "::error::The CKN_SNK_BASE64 secret is not set. Release packages must be signed (governance/docs/architecture/strong-naming.md)."
+          exit 1
+        fi
+        key_path="$RUNNER_TEMP/ckn-sdk.snk"
+        printf '%s' "$CKN_SNK_BASE64" | base64 --decode > "$key_path"
+        chmod 600 "$key_path"
+        echo "CKN_SNK_PATH=$key_path" >> "$GITHUB_ENV"
+        echo "CKN_REQUIRE_SIGNING=true" >> "$GITHUB_ENV"
+
+    - name: Restore dependencies (with vulnerability audit)
       run: dotnet restore CKN.SDK.slnx
 
     - name: Build solution
@@ -37,13 +65,25 @@ jobs:
     - name: Pack all projects
       run: dotnet pack CKN.SDK.slnx --configuration Release --no-build --output ./artifacts/packages
 
+    - name: Check packages (keys, versions, layout)
+      shell: pwsh
+      run: |
+        $expected = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '' }
+        ./build/Test-Packages.ps1 -Path ./artifacts/packages -ExpectedVersion $expected
+
+    - name: Remove strong-name key
+      if: always()
+      run: rm -f "$RUNNER_TEMP/ckn-sdk.snk"
+
     - name: NuGet login (OIDC)
+      if: startsWith(github.ref, 'refs/tags/v')
       uses: NuGet/login@v1
       id: login
       with:
         user: OzanCKN
 
     - name: Push to NuGet.org (Trusted Publishing)
+      if: startsWith(github.ref, 'refs/tags/v')
       run: |
         for file in ./artifacts/packages/*.nupkg; do
           echo "Publishing $file to NuGet.org..."
@@ -51,8 +91,17 @@ jobs:
         done
 
     - name: Publish to GitHub Packages
+      if: startsWith(github.ref, 'refs/tags/v')
       run: |
         for file in ./artifacts/packages/*.nupkg; do
           echo "Publishing $file to GitHub Packages..."
           dotnet nuget push "$file" --api-key ${{ secrets.GITHUB_TOKEN }} --source https://nuget.pkg.github.com/${{ github.repository_owner }}/index.json --skip-duplicate
         done
+
+    - name: Upload packages (dry run)
+      if: ${{ !startsWith(github.ref, 'refs/tags/v') }}
+      uses: actions/upload-artifact@v4
+      with:
+        name: packages
+        path: ./artifacts/packages
+        retention-days: 7
