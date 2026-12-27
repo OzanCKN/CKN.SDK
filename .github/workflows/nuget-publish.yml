@@ -65,6 +65,12 @@ jobs:
     - name: Pack all projects
       run: dotnet pack CKN.SDK.slnx --configuration Release --no-build --output ./artifacts/packages
 
+    - name: Check packages (keys, versions, layout)
+      shell: pwsh
+      run: |
+        $expected = if ($env:GITHUB_REF -like 'refs/tags/v*') { $env:GITHUB_REF_NAME.Substring(1) } else { '' }
+        ./build/Test-Packages.ps1 -Path ./artifacts/packages -ExpectedVersion $expected
+
     - name: Remove strong-name key
       if: always()
       run: rm -f "$RUNNER_TEMP/ckn-sdk.snk"

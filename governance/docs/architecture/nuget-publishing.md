@@ -23,6 +23,7 @@ CKN.SDK, tüm mikroservisler ve oyun projeleri tarafından paylaşılan merkezi 
 4. `.github/workflows/nuget-publish.yml` çalışır:
    - imza anahtarını `CKN_SNK_BASE64` secret'ından çözer (`CKN_REQUIRE_SIGNING=true`; secret yoksa iş durur),
    - restore (güvenlik denetimi), build, test, pack,
+   - paketlerin içini denetler (`build/Test-Packages.ps1`: eski anahtar, sürüm = etiket, üreteç yerleşimi),
    - NuGet.org'a trusted publishing (OIDC) ile ve GitHub Packages'a push eder (`--skip-duplicate`),
    - anahtar dosyasını siler.
 5. Elle çalıştırma (*Run workflow*) kuru çalıştırmadır: imzalı paketleri artifact olarak yükler, hiçbir yere push etmez.

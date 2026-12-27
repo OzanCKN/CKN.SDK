@@ -47,3 +47,7 @@ jobs:
 
     - name: Pack NuGet
       run: dotnet pack CKN.SDK.slnx --no-build -c Release -o ./artifacts
+
+    - name: Check packages (keys, versions, layout)
+      shell: pwsh
+      run: ./build/Test-Packages.ps1 -Path ./artifacts
