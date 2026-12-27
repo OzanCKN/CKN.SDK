@@ -24,6 +24,7 @@ Bu dizin, projede yapılması hedeflenen ve sprintlere dahil edilmiş somut yaz�
 - [📄 task-024-source-generator-package.md](./task-024-source-generator-package.md) - SourceGenerators paketini çalışır hale getirme (Sprint 7)
 - [📄 task-025-service-bus-publishing.md](./task-025-service-bus-publishing.md) - Azure Service Bus yayınlama (Sprint 7)
 - [📄 task-026-package-verification.md](./task-026-package-verification.md) - Yayın öncesi paket denetimi (Sprint 7)
+- [📄 task-027-dependency-alignment.md](./task-027-dependency-alignment.md) - Kurulamayan paketler ve bağımlılık uyumu (Sprint 7)
 
 *(Diğer tüm aktif/tamamlanmış görev belgeleri bu klasörde toplanır)*
 

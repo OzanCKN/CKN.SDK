@@ -66,6 +66,7 @@ Yeni bir özellik veya güncelleme yapılmadan önce, ilgili aktif Sprint içeri
 - [x] [task-024-source-generator-package.md](../tasks/task-024-source-generator-package.md) : SourceGenerators paketini çalışır hale getirme
 - [x] [task-025-service-bus-publishing.md](../tasks/task-025-service-bus-publishing.md) : Azure Service Bus yayınlama
 - [x] [task-026-package-verification.md](../tasks/task-026-package-verification.md) : Yayın öncesi paket denetimi
+- [x] [task-027-dependency-alignment.md](../tasks/task-027-dependency-alignment.md) : Kurulamayan paketler ve bağımlılık uyumu
 
 ## 📝 Diğer Bilgiler (Şablon Dışı Notlar)
 Yapay Zeka (AI) ajanları, yeni bir geliştirme talebi geldiğinde öncelikle hangi sprinte ait olacağına karar vermeli ve `governance/tasks` altında oluşturulan görevi bu Sprint dizinindeki ilgili Sprint başlığının altına eklemelidir. Yeni görevler için daima `task-template.md` şablonu baz alınmalıdır.

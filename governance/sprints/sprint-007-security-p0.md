@@ -42,6 +42,7 @@ CKN Strategy oyun projesinin SDK denetimi (oyun deposu: `docs/sdk/known-p0-issue
 - [x] **Task 024:** SourceGenerators paketi (`tasks/task-024-source-generator-package.md`)
 - [x] **Task 025:** Service Bus yayınlama (`tasks/task-025-service-bus-publishing.md`)
 - [x] **Task 026:** Yayın öncesi paket denetimi (`tasks/task-026-package-verification.md`)
+- [x] **Task 027:** Kurulamayan paketler ve bağımlılık uyumu (`tasks/task-027-dependency-alignment.md`)
 
 > 016–022 numaraları Sprint 8 dalında (`feat/sprint-8-game-libraries`) kullanıldığı için atlandı.
 
@@ -54,4 +55,4 @@ CKN Strategy oyun projesinin SDK denetimi (oyun deposu: `docs/sdk/known-p0-issue
 ## ⚠️ Riskler ve Darboğazlar
 
 - Anahtar değişince assembly public key token'ı değişir; strong-name referansı tutan tüketiciler yeniden derlemelidir.
-- `NoWarn` içinde NU1605 hâlâ bastırılıyor; merkezi sürümler ile dolaylı gereksinimler arasında sapma var. Ayrıntı ve öneri: [dependency-audit.md](../docs/architecture/dependency-audit.md#bilinen-açık-konular).
+- Geçişli sabitleme hâlâ kapalı (NU1605 bastırması task 027 ile kaldırıldı). Ayrıntı ve öneri: [dependency-audit.md](../docs/architecture/dependency-audit.md#bilinen-açık-konular).

@@ -43,6 +43,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini i
 
 ### Düzeltilenler
 
+- `CKN.Sdk.Network.Http`, `CKN.Sdk.AI`, `CKN.Sdk.AI.OpenAI` ve `CKN.Sdk.AI.SemanticKernel` artık başka projelere kurulabilir. Önceki sürümlerde `dotnet restore` NU1605 (package downgrade) hatasıyla duruyordu (task 027).
+- `AddCKNSemanticKernel` ile OpenAI, Azure OpenAI ve yerel Ollama sohbet çağrıları `MissingMethodException` vermiyor; Semantic Kernel paketleri aynı sürüme getirildi (task 027).
 - `AddCKNAuthentication`: yalnızca yerel JWT ya da yalnızca Keycloak açıkken `[Authorize]` uç noktaları "No authentication handler is registered for the scheme" hatası vermiyor (task 023).
 - `CKN.Sdk.SourceGenerators` paketi derleyicinin yüklediği `analyzers/dotnet/cs` klasöründedir ve .NET SDK 8.0.100'den itibaren çalışır; derlenmeyen kod üretmez (task 024).
 - `build/StrongNaming.targets` (CKN0001 imza zorunluluğu, `InternalsVisibleTo` için türetilmiş public key) ve `build/New-StrongNameKey.ps1`.
@@ -53,6 +55,8 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini i
 - Yayın iş akışı yalnızca `v*.*.*` etiketinde push eder; elle çalıştırma kuru çalıştırmadır.
 - CI pull request'lerde de çalışır, .NET 8/9/10 SDK'larını kurar ve açık içeren paket raporunu basar.
 - `Directory.Packages.props` içindeki yinelenen girdiler silindi (MediatR 14.2.0, Hangfire 1.8.14, Microsoft.SemanticKernel 1.80.1, Meilisearch 0.15.3); etkin sürümler değişmedi.
+- Güncellenen bağımlılıklar (task 027): Microsoft.SemanticKernel 1.14.1 → 1.80.1; Microsoft.Extensions.AI net8.0/net9.0'da 9.0.0 → 10.10.0; Azure.Identity 1.12.0 (kullanımdan kaldırılmış) → 1.21.0; Microsoft.EntityFrameworkCore ve `.Relational` net10.0'da 10.0.16; Microsoft.Extensions.Options ve Logging.Abstractions net8.0'da 8.0.2 / 8.0.3, net9.0'da 9.0.19.
+- Paket düşürme (NU1605) ve bulunamayan sürüm (NU1603) uyarıları artık bastırılmıyor; derlemeyi durdurur.
 - Testler FluentAssertions 7.2.2 (Apache-2.0) kullanır; tüketicileri etkilemez.
 
 ### Yükseltme notları (0.0.0-alpha.0.x → 1.0.0-preview.5)
@@ -62,4 +66,5 @@ Bu dosya [Keep a Changelog](https://keepachangelog.com/tr-TR/1.1.0/) biçimini i
 3. **Keycloak'a HTTP ile bağlanıyorsanız** adresi `https` yapın. Yalnızca yerel geliştirmede `Keycloak:RequireHttpsMetadata=false` kullanın.
 4. **`MapCknWebhook` kullanıyorsanız** `AddCknWebhookSignatures` kaydını ekleyin ve göndericilere imza başlıklarını ekletin.
 5. **`IWebhookReceiver` veya `WebhookReceiver` kullanıyorsanız** yeni `ReceiveAsync` imzasına geçin.
-6. **MassTransit'i .NET 9/10'da kullanıyorsanız** 9.x'e özgü API çağrılarınız olup olmadığını kontrol edin; sürüm 8.x'e iner.
+6. **Semantic Kernel'i doğrudan kullanıyorsanız** kendi `Microsoft.SemanticKernel*` başvurularınızı 1.80.1'e getirin; farklı sürümler derlenir ama çalışırken hata verir.
+7. **MassTransit'i .NET 9/10'da kullanıyorsanız** 9.x'e özgü API çağrılarınız olup olmadığını kontrol edin; sürüm 8.x'e iner.

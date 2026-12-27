@@ -132,3 +132,8 @@ Bu belge, proje yaşam döngüsü boyunca alınan kritik mimari ve altyapı kara
 - **Durum:** NuGet.org'a gömülü anahtar, `0.0.0` sürümü ve çalışmayan üreteç içeren paketler çıktı; yayınlanan sürüm değiştirilemez.
 - **Karar:** `build/Test-Packages.ps1` CI'da ve push'tan önce yayın iş akışında paketlerin içine bakar; yayında sürüm etiketle aynı olmalıdır.
 - **Sonuçlar:** Bu üç hata yayını durdurur.
+
+### 2026-12-27 - Paket Düşürme Uyarıları Derlemeyi Durdurur (Sprint 7, task 027)
+- **Durum:** NU1605 ve NU1603 bastırıldığı için depo derleniyordu, ama bu uyarılar tüketicinin projesinde hataya dönüşüyordu: `Network.Http` ve üç AI paketi hiç kurulamıyordu. Semantic Kernel'in karışık sürümleri de ancak çağrı anında hata veriyordu.
+- **Karar:** Bastırma kaldırıldı; merkezi sürümler yalnızca uyumsuz olan yerlerde yükseltildi. Semantic Kernel ile bağlayıcıları aynı sürümde tutulur ve `SemanticKernelPackagePairingTests` gerçek bir çağrı yapar.
+- **Sonuçlar:** Kurulamayan bir paket CI'da yakalanır. `ITextEmbeddingGenerationService` kaydı, onu çözen uygulamalar için eski API ile sürdürülür.

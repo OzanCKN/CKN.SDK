@@ -29,7 +29,7 @@
     <PackageReadmeFile>README.md</PackageReadmeFile>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <RepositoryType>git</RepositoryType>
-    <NoWarn>$(NoWarn);CS1591;SKEXP0010;IL2026;IL3050;IL2075;CS0105;CS8629;IL2091;NU1605;NU1603;NU1510;NU1511</NoWarn>
+    <NoWarn>$(NoWarn);CS1591;SKEXP0010;IL2026;IL3050;IL2075;CS0105;CS8629;IL2091;NU1510;NU1511</NoWarn>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
 
     <!-- SourceLink and Debugging -->

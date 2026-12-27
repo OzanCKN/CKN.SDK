@@ -29,6 +29,20 @@
 
 Bastırılan danışma: yok.
 
+## 🔍 Sürüm Uyumu — 2026-12-27 (Sprint 7, task 027)
+
+37 paketin her biri boş bir projeye net8.0, net9.0 ve net10.0 için kurularak denendi. Yayındaki `0.0.0-alpha.0.55` sürümünde 4 paket hiç kurulamıyordu; task 012'deki Identity güncellemesi EntityFramework'ü de net10.0'da kurulamaz yapmıştı.
+
+| Paket | Sorun | Çözüm |
+| --- | --- | --- |
+| Microsoft.Extensions.AI (net8.0/net9.0) | 9.0.0 hiç yayınlanmadı; Semantic Kernel 1.80 ≥ 10.5.0 istiyor | 10.10.0 (bütün hedefler) |
+| Microsoft.SemanticKernel 1.14.1 | Çekirdek 1.80.1'e çözülüyor, OpenAI bağlayıcısı 1.14.1 kalıyor: çağrıda `MissingMethodException` | 1.80.1 (MIT) |
+| Microsoft.EntityFrameworkCore, `.Relational` (net10.0) | Identity 10.0.16 ≥ 10.0.16 istiyor | 10.0.16 |
+| Microsoft.Extensions.Options, Logging.Abstractions, Options.ConfigurationExtensions | Http.Resilience 10.9.0 daha yeni yama istiyor | net8.0: 8.0.2 / 8.0.3, net9.0: 9.0.19 |
+| Azure.Identity 1.12.0 | Kullanımdan kaldırılmış MSAL sürümüne bağlı | 1.21.0 (MIT) |
+
+`dotnet list package --vulnerable --include-transitive`: 0 bulgu. Çalışan diğer paketler yükseltilmedi.
+
 ## ⚖️ Lisans Uyumu — 2026-12-22
 
 | Paket | Bulgu | Karar |
@@ -41,6 +55,6 @@ Bastırılan danışma: yok.
 
 Bu sprintin kapsamı dışında kalan, ayrı bir sprintte ele alınması önerilen konular:
 
-- `NoWarn` içinde NU1605 (paket düşürme), NU1603, NU1510 ve NU1511 hâlâ bastırılıyor. Örnekler: `FluentValidation` 11.11.0 merkezi sürümken `FluentValidation.DependencyInjectionExtensions` 12.1.1, `FluentValidation` ≥ 12.1.1 istiyor; `Microsoft.SemanticKernel` 1.14.1 ile `Microsoft.SemanticKernel.Connectors.Google` 1.80.1-alpha farklı çekirdek sürümleri istiyor; net8.0 için `Microsoft.Extensions.*` 8.0.0 sabitken `Microsoft.Extensions.AI` 9.x/10.x istiyor.
-- Bu sapma yüzünden `CentralPackageTransitivePinningEnabled` şu an yüzlerce NU1109 hatası üretiyor; bu yüzden güvenlik sabitlemeleri proje bazında açık referansla yapıldı.
-- Öneri: merkezi sürümleri TFM başına en son yama sürümlerine hizala, NU1605 bastırmasını kaldır, ardından geçişli sabitlemeyi açıp proje bazlı "Security pins" gruplarını sil.
+- `NoWarn` içinde yalnızca NU1510 ve NU1511 (gereksiz başvuru) bastırılıyor. NU1605 ve NU1603 2026-12-27'de açıldı (task 027).
+- `CentralPackageTransitivePinningEnabled` kapalı; bu yüzden güvenlik sabitlemeleri proje bazında açık referansla yapılıyor. Öneri: merkezi sürümleri TFM başına en son yamaya hizala, geçişli sabitlemeyi aç, proje bazlı "Security pins" gruplarını sil.
+- `Serilog.Sinks.Elasticsearch` 10.0.0 NuGet'te kullanımdan kaldırılmış (yerine `Elastic.Serilog.Sinks`). Bilinen açığı yok; değişim yapılandırmayı kıracağı için ayrı bir görevdir.
